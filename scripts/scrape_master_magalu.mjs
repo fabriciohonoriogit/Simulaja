@@ -1,5 +1,12 @@
 import { chromium } from 'playwright';
 import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const LOGS_DIR = path.join(__dirname, 'logs');
+if (!fs.existsSync(LOGS_DIR)) fs.mkdirSync(LOGS_DIR, { recursive: true });
 
 function gerarCPFValido() {
   const n = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10));
@@ -120,11 +127,17 @@ async function scrapeMaster() {
     console.log(`Processando Segmento: ${prod.segmento}`);
     console.log(`========================================`);
 
-    // 1. Buscar tipos de venda
+    // 1. Buscar tipos de venda (excluindo Funcionário e Silver)
     const urlTipos = `${baseUrl}/vendas/detalhes/tipos-venda?IdProduto=${prod.idProduto}&IdSubProduto=${prod.idSubProduto}&SnFuncionario=N&IdEmpresa=1&IdPontoVenda=10933&IdComissionado=191393`;
     const resTipos = await fetch(urlTipos, { headers });
     const dataTipos = await resTipos.json();
-    const tipos = (dataTipos.data || []).filter(t => t.snFuncionario !== 'S' && t.idTipoVendaGrupo !== 99999);
+    const tipos = (dataTipos.data || []).filter(t => {
+      const nome = (t.nmTipoVendaGrupo || '').toUpperCase();
+      return t.snFuncionario !== 'S' &&
+             t.idTipoVendaGrupo !== 99999 &&
+             !nome.includes('FUNCION') &&
+             !nome.includes('SILVER');
+    });
     console.log(`Tipos de venda (${tipos.length}):`, tipos.map(t => `${t.idTipoVendaGrupo} - ${t.nmTipoVendaGrupo.trim()}`).join(' | '));
 
     // Mapa de bens únicos por valor do bem
@@ -229,20 +242,33 @@ async function scrapeMaster() {
       }
     }
 
-    // Para cada valor de crédito, selecionar a opção com MENOR parcela
+    // Para cada valor de crédito, selecionar a opção com MENOR parcela (excluindo Silver e Funcionário)
     const melhoresPlanos = [];
     for (const [credito, opcoes] of bensTiersMap.entries()) {
+      const semRestritos = opcoes.filter(o => {
+        const nome = (o.tipoVendaNome || '').toUpperCase();
+        return !nome.includes('SILVER') && !nome.includes('FUNCION');
+      });
       // Filtrar parcelas válidas (> 0)
-      const validas = opcoes.filter(o => typeof o.parcela === 'number' && o.parcela > 0);
+      const validas = semRestritos.filter(o => typeof o.parcela === 'number' && o.parcela > 0);
       if (validas.length > 0) {
         // Ordenar pela menor parcela
         validas.sort((a, b) => a.parcela - b.parcela);
         const melhor = validas[0];
+        // Tentar capturar também o plano linear equivalente (se houver) para r100 real
+        const linearOpt = semRestritos.find(o => /LINEAR/i.test(o.tipoVendaNome || '') && o.parcela > 0 && o.grupo === melhor.grupo)
+          || semRestritos.find(o => /LINEAR/i.test(o.tipoVendaNome || '') && o.parcela > 0);
+        if (linearOpt) {
+          melhor.parcelaLinear = linearOpt.parcela;
+          melhor.taxaLinear = linearOpt.taxaAdm;
+          melhor.frLinear = linearOpt.fundoReserva;
+          melhor.prazoLinear = linearOpt.prazoRestante;
+        }
         melhoresPlanos.push(melhor);
-      } else if (opcoes.length > 0) {
-        // Se todas vieram com parcela 0 (ex: grupo 6035 em imóveis), ordenar por taxa adm
-        opcoes.sort((a, b) => a.taxaAdm - b.taxaAdm);
-        melhoresPlanos.push(opcoes[0]);
+      } else if (semRestritos.length > 0) {
+        // Se todas vieram com parcela 0, ordenar por taxa adm
+        semRestritos.sort((a, b) => a.taxaAdm - b.taxaAdm);
+        melhoresPlanos.push(semRestritos[0]);
       }
     }
 
@@ -261,13 +287,15 @@ async function scrapeMaster() {
   }
 
   // Salvar tudo em disco
-  fs.writeFileSync('scripts/logs/magalu_master_scraped_matrix.json', JSON.stringify(fullData, null, 2));
-  fs.writeFileSync('scripts/logs/magalu_all_groups_metadata.json', JSON.stringify(allGroupsMetadata, null, 2));
+  const matrixPath = path.join(LOGS_DIR, 'magalu_master_scraped_matrix.json');
+  const metaPath = path.join(LOGS_DIR, 'magalu_all_groups_metadata.json');
+  fs.writeFileSync(matrixPath, JSON.stringify(fullData, null, 2));
+  fs.writeFileSync(metaPath, JSON.stringify(allGroupsMetadata, null, 2));
 
   console.log('\n--- EXTRAÇÃO MASTER CONCLUÍDA COM SUCESSO! ---');
-  console.log(`Metadados de ${Object.keys(allGroupsMetadata).length} grupos gravados em scripts/logs/magalu_all_groups_metadata.json`);
+  console.log(`Metadados de ${Object.keys(allGroupsMetadata).length} grupos gravados em ${metaPath}`);
 
   await browser.close();
 }
 
-scrapeMaster().catch(e => console.error(e));
+scrapeMaster().catch(e => { console.error(e); process.exit(1); });
