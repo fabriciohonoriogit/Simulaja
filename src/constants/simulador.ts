@@ -57,7 +57,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0292,
     prazoRestante: 240,
     prazoOriginal: 240,
-    cotasVagas: 4061,
+    cotasVagas: 3755,
     status: "Formação",
     numeroAssembleia: 1,
     vencimento: "20/01/2027"
@@ -76,7 +76,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.031,
     prazoRestante: 221,
     prazoOriginal: 240,
-    cotasVagas: 274,
+    cotasVagas: 219,
     status: "Andamento",
     numeroAssembleia: 20,
     vencimento: "21/12/2026"
@@ -95,7 +95,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0305,
     prazoRestante: 99,
     prazoOriginal: 100,
-    cotasVagas: 2557,
+    cotasVagas: 2522,
     status: "Andamento",
     numeroAssembleia: 2,
     vencimento: "21/12/2026"
@@ -114,7 +114,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0292,
     prazoRestante: 219,
     prazoOriginal: 220,
-    cotasVagas: 1597,
+    cotasVagas: 2310,
     status: "Andamento",
     numeroAssembleia: 2,
     vencimento: "21/12/2026"
@@ -133,7 +133,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.03,
     prazoRestante: 214,
     prazoOriginal: 220,
-    cotasVagas: 289,
+    cotasVagas: 304,
     status: "Andamento",
     numeroAssembleia: 7,
     vencimento: "21/12/2026"
@@ -171,7 +171,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0305,
     prazoRestante: 184,
     prazoOriginal: 250,
-    cotasVagas: 807,
+    cotasVagas: 820,
     status: "Andamento",
     numeroAssembleia: 67,
     vencimento: "21/12/2026"
@@ -190,7 +190,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.03,
     prazoRestante: 119,
     prazoOriginal: 210,
-    cotasVagas: 218,
+    cotasVagas: 222,
     status: "Andamento",
     numeroAssembleia: 92,
     vencimento: "21/12/2026"
@@ -209,7 +209,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.03,
     prazoRestante: 122,
     prazoOriginal: 210,
-    cotasVagas: 472,
+    cotasVagas: 477,
     status: "Andamento",
     numeroAssembleia: 89,
     vencimento: "21/12/2026"
@@ -228,7 +228,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.031,
     prazoRestante: 55,
     prazoOriginal: 60,
-    cotasVagas: 1030,
+    cotasVagas: 1064,
     status: "Andamento",
     numeroAssembleia: 6,
     vencimento: "21/12/2026"
@@ -247,7 +247,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0323,
     prazoRestante: 43,
     prazoOriginal: 48,
-    cotasVagas: 297,
+    cotasVagas: 226,
     status: "Andamento",
     numeroAssembleia: 6,
     vencimento: "21/12/2026"
@@ -266,7 +266,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0305,
     prazoRestante: 207,
     prazoOriginal: 220,
-    cotasVagas: 181,
+    cotasVagas: 190,
     status: "Andamento",
     numeroAssembleia: 14,
     vencimento: "21/12/2026"
@@ -285,7 +285,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0305,
     prazoRestante: 201,
     prazoOriginal: 220,
-    cotasVagas: 578,
+    cotasVagas: 579,
     status: "Andamento",
     numeroAssembleia: 20,
     vencimento: "21/12/2026"
@@ -304,7 +304,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0305,
     prazoRestante: 197,
     prazoOriginal: 220,
-    cotasVagas: 886,
+    cotasVagas: 888,
     status: "Andamento",
     numeroAssembleia: 24,
     vencimento: "21/12/2026"
@@ -323,7 +323,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0305,
     prazoRestante: 192,
     prazoOriginal: 220,
-    cotasVagas: 863,
+    cotasVagas: 859,
     status: "Andamento",
     numeroAssembleia: 29,
     vencimento: "21/12/2026"
@@ -342,7 +342,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0305,
     prazoRestante: 220,
     prazoOriginal: 250,
-    cotasVagas: 66,
+    cotasVagas: 45,
     status: "Andamento",
     numeroAssembleia: 31,
     vencimento: "21/12/2026"
@@ -361,7 +361,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0305,
     prazoRestante: 190,
     prazoOriginal: 250,
-    cotasVagas: 343,
+    cotasVagas: 413,
     status: "Andamento",
     numeroAssembleia: 61,
     vencimento: "21/12/2026"
@@ -380,7 +380,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.032,
     prazoRestante: 76,
     prazoOriginal: 80,
-    cotasVagas: 162,
+    cotasVagas: 82,
     status: "Andamento",
     numeroAssembleia: 5,
     vencimento: "21/12/2026"
@@ -399,7 +399,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.032,
     prazoRestante: 68,
     prazoOriginal: 80,
-    cotasVagas: 831,
+    cotasVagas: 828,
     status: "Andamento",
     numeroAssembleia: 13,
     vencimento: "21/12/2026"
@@ -418,7 +418,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.032,
     prazoRestante: 61,
     prazoOriginal: 80,
-    cotasVagas: 830,
+    cotasVagas: 828,
     status: "Andamento",
     numeroAssembleia: 20,
     vencimento: "21/12/2026"
@@ -456,7 +456,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.032,
     prazoRestante: 60,
     prazoOriginal: 90,
-    cotasVagas: 143,
+    cotasVagas: 195,
     status: "Andamento",
     numeroAssembleia: 31,
     vencimento: "21/12/2026"
@@ -475,7 +475,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.031,
     prazoRestante: 30,
     prazoOriginal: 66,
-    cotasVagas: 412,
+    cotasVagas: 415,
     status: "Andamento",
     numeroAssembleia: 37,
     vencimento: "21/12/2026"
@@ -494,7 +494,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.032,
     prazoRestante: 52,
     prazoOriginal: 90,
-    cotasVagas: 852,
+    cotasVagas: 851,
     status: "Andamento",
     numeroAssembleia: 39,
     vencimento: "21/12/2026"
@@ -513,7 +513,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0302,
     prazoRestante: 23,
     prazoOriginal: 66,
-    cotasVagas: 538,
+    cotasVagas: 542,
     status: "Andamento",
     numeroAssembleia: 44,
     vencimento: "21/12/2026"
@@ -551,7 +551,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0302,
     prazoRestante: 14,
     prazoOriginal: 66,
-    cotasVagas: 230,
+    cotasVagas: 233,
     status: "Andamento",
     numeroAssembleia: 53,
     vencimento: "21/12/2026"
@@ -570,7 +570,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0315,
     prazoRestante: 34,
     prazoOriginal: 86,
-    cotasVagas: 285,
+    cotasVagas: 287,
     status: "Andamento",
     numeroAssembleia: 53,
     vencimento: "21/12/2026"
@@ -589,7 +589,7 @@ export const GRUPO_CARACTERISTICAS: Record<string, GrupoCaracteristicas> = {
     seguro: 0.0302,
     prazoRestante: 29,
     prazoOriginal: 86,
-    cotasVagas: 306,
+    cotasVagas: 310,
     status: "Andamento",
     numeroAssembleia: 58,
     vencimento: "21/12/2026"
@@ -642,6 +642,7 @@ export const GRUPOS: Record<string, GrupoItem[]> = {
     { grupo: "2x 6045", credito: 1000000, prazo: 240, r50: 3086.84, r50SemSeguro: 2791.84, r100: 5170, r100SemSeguro: 4875, tx5050: 16, fr5050: 1, seguro: 0.0295, isPromo: true, tipoVenda: "2 COTAS DE 500 MIL (50/50)" },
     { grupo: "3x 6045", credito: 1500000, prazo: 240, r50: 4630.26, r50SemSeguro: 4187.76, r100: 7755, r100SemSeguro: 7312.5, tx5050: 16, fr5050: 1, seguro: 0.0295, isPromo: true, tipoVenda: "3 COTAS DE 500 MIL (50/50)" },
     { grupo: "4x 6045", credito: 2000000, prazo: 240, r50: 6173.68, r50SemSeguro: 5583.68, r100: 10340, r100SemSeguro: 9750, tx5050: 16, fr5050: 1, seguro: 0.0295, isPromo: true, tipoVenda: "4 COTAS DE 500 MIL (50/50)" },
+
 
 
     // Planos Golden Imóveis (Menor Parcela Golden 50/50 | Excluídos Silvers e Funcionários)

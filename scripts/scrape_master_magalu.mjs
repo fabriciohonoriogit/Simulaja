@@ -29,6 +29,26 @@ function formatDate(isoStr) {
   return `${day}/${month}/${year}`;
 }
 
+async function fetchJsonWithRetry(url, options, retries = 3) {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const res = await fetch(url, options);
+      const text = await res.text();
+      if (text.trim().startsWith('<')) {
+        throw new Error(`HTTP ${res.status} HTML response`);
+      }
+      return JSON.parse(text);
+    } catch (e) {
+      if (i === retries - 1) {
+        console.warn(`[WARN] Falha em ${url}: ${e.message}`);
+        return { data: [] };
+      }
+      await new Promise(r => setTimeout(r, 600 * (i + 1)));
+    }
+  }
+  return { data: [] };
+}
+
 async function scrapeMaster() {
   console.log('=== RASPAGEM MASTER MAGALU COM PZ 5-240/300 ===');
   const browser = await chromium.launch({
@@ -168,7 +188,7 @@ async function scrapeMaster() {
 
       for (const bem of listaBens) {
         // Consultar grupos disponíveis para este bem com pzVendaInicial: 5 e pzVendaFinal: prod.pzMax
-        const resGrupos = await fetch(`${baseUrl}/vendas/grupos-creditos/grupos-disponiveis`, {
+        const dataGrupos = await fetchJsonWithRetry(`${baseUrl}/vendas/grupos-creditos/grupos-disponiveis`, {
           method: 'POST',
           headers,
           body: JSON.stringify({
@@ -188,8 +208,6 @@ async function scrapeMaster() {
             snFuncionario: 'N'
           })
         });
-
-        const dataGrupos = await resGrupos.json();
         const grupos = dataGrupos.data || [];
 
         for (const g of grupos) {
