@@ -9,6 +9,9 @@ import {
   ArrowRight
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { BlueParticlesBackground } from "@/components/BlueParticlesBackground";
+import { SantaSleighSilhouette } from "@/components/NatalDecorations";
+import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 
 interface CinematicIntroProps {
   onClose: () => void;
@@ -109,6 +112,14 @@ export default function CinematicIntro({ onClose }: CinematicIntroProps) {
         >
           {/* Grain Overlay */}
           <div className="fixed inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
+          {(getActiveCampaignTheme().id === "natal" || getActiveCampaignTheme().id === "virada") && (
+            <>
+              <BlueParticlesBackground variant="dark" />
+              <div className="fixed top-10 right-12 pointer-events-none opacity-20 z-0">
+                <SantaSleighSilhouette className="w-72 h-20 text-amber-300" />
+              </div>
+            </>
+          )}
           
           <div className="relative min-h-screen flex flex-col items-center justify-center p-6 md:p-12">
             

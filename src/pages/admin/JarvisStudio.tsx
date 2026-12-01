@@ -35,6 +35,9 @@ import {
 } from "lucide-react";
 import { JarvisOrb, OrbState, OrbEmotion } from "@/components/admin/JarvisOrb";
 import { JarvisSaturnNebula } from "@/components/admin/jarvis-studio/JarvisSaturnNebula";
+import { BlueParticlesBackground } from "@/components/BlueParticlesBackground";
+import { SantaSleighSilhouette } from "@/components/NatalDecorations";
+import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 import { JarvisMobileAssistant } from "@/components/admin/jarvis/JarvisMobileAssistant";
 import { AI_CORE_PROVIDERS, AICoreProvider } from "@/components/admin/JarvisAICoreDeck";
 import { JarvisDesignSystemTokens } from "@/components/admin/jarvis-studio/JarvisDesignSystemTokens";
@@ -625,6 +628,14 @@ export default function JarvisStudio() {
 
           {/* Hero Holográfico: Saturno 3D com Luas Orbitais & Rotinas Interativas (80% Glass) */}
           <section className="relative rounded-3xl p-6 bg-white/[0.02] border border-white/[0.08] backdrop-blur-3xl shadow-[0_8px_32px_0_rgba(0,0,0,0.25)] overflow-hidden">
+            {(getActiveCampaignTheme().id === "natal" || getActiveCampaignTheme().id === "virada") && (
+              <>
+                <BlueParticlesBackground variant="dark" />
+                <div className="hidden md:block absolute top-4 right-6 pointer-events-none opacity-15 z-0">
+                  <SantaSleighSilhouette className="w-56 h-14 text-amber-300" />
+                </div>
+              </>
+            )}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
               {/* Planeta 3D WebGL (Saturno, Anéis & Luas Orbitais Interativas) */}
               <div className="lg:col-span-5 flex flex-col items-center justify-center relative min-h-[320px]">

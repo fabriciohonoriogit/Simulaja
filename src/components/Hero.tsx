@@ -3,6 +3,8 @@ import { CheckCircle2, ShieldCheck, Sparkles, Gift } from "lucide-react";
 import { OrbitalAssetShowcase } from "@/components/OrbitalAssetShowcase";
 import ConsortiumSimulator from "@/components/ConsortiumSimulator";
 import { NatalVideoSpotlight } from "@/components/NatalVideoSpotlight";
+import { BlueParticlesBackground } from "@/components/BlueParticlesBackground";
+import { SantaHatIcon, SantaSleighSilhouette } from "@/components/NatalDecorations";
 import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 import magaluLogo from "@/assets/logo-consorcio-magalu-transparent.png";
 
@@ -18,15 +20,29 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
 
   return (
     <section
-      className="relative w-full text-slate-900 pt-8 sm:pt-12 pb-8 overflow-hidden border-b border-slate-200/80 bg-[#FAF9F5]"
+      className="relative w-full text-slate-900 pt-8 sm:pt-12 pb-8 overflow-hidden border-b border-amber-300/60"
       style={{
-        backgroundImage: `
-          linear-gradient(to right, rgba(0, 80, 220, 0.035) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(0, 80, 220, 0.035) 1px, transparent 1px)
-        `,
-        backgroundSize: "36px 36px",
+        background: isFestive
+          ? "linear-gradient(135deg, #EFE5CE 0%, #FAF4E4 48%, #E4EEFB 100%)"
+          : "#FAF9F5",
+        backgroundImage: isFestive
+          ? `linear-gradient(135deg, #EFE5CE 0%, #FAF4E4 48%, #E4EEFB 100%)`
+          : `
+            linear-gradient(to right, rgba(0, 80, 220, 0.035) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(0, 80, 220, 0.035) 1px, transparent 1px)
+          `,
+        backgroundSize: isFestive ? "100% 100%" : "36px 36px",
       }}
     >
+      {/* Flocos de gelo sutis no Natal (sobre fundo champagne quente) */}
+      {isFestive && <BlueParticlesBackground variant="light" />}
+
+      {/* Silhueta sutil do Papai Noel no trenó no topo direito */}
+      {isNatal && (
+        <div className="hidden lg:block absolute top-14 right-8 pointer-events-none z-0 opacity-[0.12]">
+          <SantaSleighSilhouette className="w-72 h-20 text-[#0B1E4D]" />
+        </div>
+      )}
       {/* Luzes decorativas ambientais sutis (sem comprometer o contraste do texto) */}
       <div className="absolute top-0 right-10 w-[550px] h-[450px] bg-gradient-to-bl from-blue-200/35 via-sky-100/20 to-transparent rounded-full blur-3xl pointer-events-none animate-breath" />
       <div className="absolute bottom-0 left-10 w-[450px] h-[350px] bg-gradient-to-tr from-amber-100/35 via-orange-50/20 to-transparent rounded-full blur-3xl pointer-events-none animate-breath" />
@@ -259,6 +275,11 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
 
           {/* COLUNA DIREITA: O SIMULADOR NO TOPO */}
           <div className="lg:col-span-6 flex flex-col justify-start relative pt-1">
+            {isNatal && (
+              <div className="absolute -top-5 -left-4 z-30 pointer-events-none drop-shadow-md">
+                <SantaHatIcon className="w-11 h-11 -rotate-12" />
+              </div>
+            )}
             <div className="absolute -inset-1.5 bg-[#0050DC]/10 rounded-3xl blur-2xl pointer-events-none" />
 
             <div

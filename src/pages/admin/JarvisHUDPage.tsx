@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { JarvisOrb, OrbState, OrbEmotion } from "@/components/admin/JarvisOrb";
 import { JarvisSaturnNebula } from "@/components/admin/jarvis-studio/JarvisSaturnNebula";
+import { BlueParticlesBackground } from "@/components/BlueParticlesBackground";
+import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 import { JarvisMobileAssistant } from "@/components/admin/jarvis/JarvisMobileAssistant";
 import {
   Sparkles,
@@ -2114,7 +2116,10 @@ gn_prosperaplan@consorciomagalu.com.br`;
           {/* ÁREA CENTRAL // PROTAGONISTA: ORB QUÂNTICO (55-60% DA ALTURA) */}
           <div className="flex-1 min-h-0 flex flex-col items-center justify-center overflow-y-auto custom-scrollbar py-1 w-full gap-2">
             {/* O JARVIS ORB / PLANETA SATURNO COM ANÉIS (58% da coluna com presença e profundidade) */}
-            <div className="hidden lg:flex w-full h-[58%] min-h-[300px] max-h-[440px] flex-shrink-0 items-center justify-center relative transition-all duration-500">
+            <div className="hidden lg:flex w-full h-[58%] min-h-[300px] max-h-[440px] flex-shrink-0 items-center justify-center relative transition-all duration-500 overflow-hidden">
+              {(getActiveCampaignTheme().id === "natal" || getActiveCampaignTheme().id === "virada") && (
+                <BlueParticlesBackground variant="dark" />
+              )}
               {celestialMode === "saturn" ? (
                 <JarvisSaturnNebula
                   state={orbState}

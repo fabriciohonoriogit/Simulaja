@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import { Mail, Lock, Eye, EyeOff, LogIn, User, MessageSquare, Bot, BarChart2 } from "lucide-react";
 import { JarvisOrb } from "@/components/admin/JarvisOrb";
+import { BlueParticlesBackground } from "@/components/BlueParticlesBackground";
 
 const customAnimations = `
 @keyframes breathe {
@@ -118,6 +119,7 @@ export default function Login() {
       
       {/* Background Deep Gradient matching the image */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#021024] via-[#051f3e] to-[#042817] z-0" />
+      <BlueParticlesBackground variant="dark" />
       
       {/* Orbs/Particles in the background (using JarvisOrb scaled up and subtle) */}
       <div className="absolute inset-0 z-0 opacity-20 mix-blend-screen pointer-events-none scale-[1.5] sm:scale-125">
