@@ -940,26 +940,26 @@ São ${economiaStr} que continuam no seu bolso em vez de irem para o banco. Vamo
             } else if (item.category === "financas") {
               catTheme = {
                 label: "💰 Finanças",
-                badgeColor: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300",
-                topStripe: "from-amber-500 to-orange-500",
-                sourceColor: "text-amber-600 dark:text-amber-400"
+                badgeColor: "bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300",
+                topStripe: "from-teal-600 to-emerald-600",
+                sourceColor: "text-teal-700 dark:text-teal-400"
               };
             } else if (item.category === "valores") {
               catTheme = {
                 label: "📊 Valores do Mercado",
-                badgeColor: "bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200 dark:bg-fuchsia-950/40 dark:text-fuchsia-300",
-                topStripe: "from-fuchsia-500 to-pink-500",
-                sourceColor: "text-fuchsia-600 dark:text-fuchsia-400"
+                badgeColor: "bg-rose-50 text-[#991B1B] border-rose-200 dark:bg-rose-950/40 dark:text-rose-300",
+                topStripe: "from-[#991B1B] to-rose-600",
+                sourceColor: "text-[#991B1B] dark:text-rose-400"
               };
             }
 
             return (
               <Card
                 key={item.id}
-                className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 bg-white dark:bg-zinc-900/90 ${
+                className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 bg-white dark:bg-zinc-900/95 ${
                   isCurrentlyReading
-                    ? "border-cyan-500 ring-2 ring-cyan-500/30 shadow-xl shadow-cyan-500/15"
-                    : "border-slate-200/90 dark:border-zinc-800 hover:border-indigo-300 dark:hover:border-zinc-700"
+                    ? "border-emerald-500 ring-2 ring-emerald-500/25 shadow-xl shadow-emerald-500/10"
+                    : "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 shadow-sm"
                 }`}
               >
                 {/* Linha decorativa superior */}
@@ -1020,25 +1020,25 @@ São ${economiaStr} que continuam no seu bolso em vez de irem para o banco. Vamo
                     {item.summary}
                   </p>
 
-                  {/* INSIGHT CONSULTIVO DO JARVIS */}
+                  {/* ARGUMENTO DE VENDA */}
                   {item.argumentoVenda && (
-                    <div className="relative overflow-hidden p-3.5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-yellow-500/10 border border-amber-200/90 dark:border-amber-800/70 shadow-xs space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
-                          <span className="p-1 rounded-md bg-amber-500 text-white shadow-xs">
-                            <Sparkles className="h-3 w-3" />
+                    <div className="relative overflow-hidden p-3.5 rounded-2xl bg-slate-50/90 dark:bg-zinc-800/70 border border-slate-200/90 dark:border-zinc-700 shadow-xs space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                          <span className="p-1 rounded-md bg-[#0B2E26] text-white shadow-xs">
+                            <TrendingUp className="h-3 w-3" />
                           </span>
-                          Insight Estratégico do Jarvis
+                          Argumento de Venda
                         </span>
 
                         <button
                           onClick={() => handleCopyArgument(item.argumentoVenda!, item.id)}
-                          className={`text-[10px] font-black uppercase px-2 py-1 rounded-lg transition-all flex items-center gap-1.5 ${
+                          className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 ${
                             copiedId === item.id
                               ? "bg-emerald-600 text-white shadow-xs"
-                              : "bg-amber-100 hover:bg-amber-200 text-amber-900 dark:bg-amber-900/60 dark:text-amber-200"
+                              : "bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 dark:bg-zinc-900 dark:text-slate-200 dark:border-zinc-700"
                           }`}
-                          title="Copiar dica para WhatsApp"
+                          title="Copiar argumento para WhatsApp"
                         >
                           {copiedId === item.id ? (
                             <>
@@ -1052,8 +1052,8 @@ São ${economiaStr} que continuam no seu bolso em vez de irem para o banco. Vamo
                         </button>
                       </div>
 
-                      <p className="text-[11px] text-amber-950 dark:text-amber-100 italic font-semibold leading-relaxed">
-                        “{item.argumentoVenda}”
+                      <p className="text-[11px] text-slate-700 dark:text-slate-200 font-medium leading-relaxed">
+                        {item.argumentoVenda}
                       </p>
                     </div>
                   )}

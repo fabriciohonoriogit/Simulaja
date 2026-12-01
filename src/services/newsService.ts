@@ -51,7 +51,7 @@ export interface MarketRates {
   atualizadoEm: string;
 }
 
-const CACHE_KEY = "simulaja_daily_news_v4";
+const CACHE_KEY = "simulaja_daily_news_v5";
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutos de cache
 
 // Feeds confiáveis de notícias diárias do Brasil com suporte direto a CORS e fallbacks
@@ -72,40 +72,26 @@ const LIVE_FEEDS = [
     defaultBadge: "EBC Brasília",
   },
   {
-    name: "Agência Brasil Cidades & Imóveis",
-    url: "https://agenciabrasil.ebc.com.br/rss/geral/feed.xml",
-    corsDirect: true,
-    categoryDefault: "imobiliario" as const,
-    defaultBadge: "EBC Cidades",
-  },
-  {
-    name: "Agência Brasil Notícias do Dia",
-    url: "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml",
-    corsDirect: true,
-    categoryDefault: "valores" as const,
-    defaultBadge: "EBC Ao Vivo",
-  },
-  {
     name: "Câmara dos Deputados",
     url: "https://www.camara.leg.br/noticias/rss/ultimas-noticias",
     corsDirect: true,
     categoryDefault: "politica" as const,
     defaultBadge: "Congresso & Leis",
   },
-  // 2. Feeds adicionais via conversor RSS (com timeout preventivo)
+  // 2. Feeds temáticos adicionais via conversor RSS
+  {
+    name: "Mercado Imobiliário & Construção",
+    url: "https://news.google.com/rss/search?q=mercado+imobiliario+OR+construcao+civil+INCC+Brasil&hl=pt-BR&gl=BR&ceid=BR:pt-419",
+    corsDirect: false,
+    categoryDefault: "imobiliario" as const,
+    defaultBadge: "Imóveis & INCC",
+  },
   {
     name: "G1 Economia",
     url: "https://g1.globo.com/rss/g1/economia/",
     corsDirect: false,
     categoryDefault: "financas" as const,
     defaultBadge: "G1 Economia",
-  },
-  {
-    name: "G1 Política",
-    url: "https://g1.globo.com/rss/g1/politica/",
-    corsDirect: false,
-    categoryDefault: "politica" as const,
-    defaultBadge: "G1 Política",
   },
   {
     name: "G1 AutoEsporte & Veículos",
@@ -393,6 +379,20 @@ export const BENCHMARK_DAILY_NEWS: DailyNewsItem[] = [
   }
 ];
 
+// Filtro estrito para descartar notícias fora de demanda (saúde, turismo, esportes, polícia, entretenimento)
+const OFF_TOPIC_REGEX =
+  /\baids\b|\bhiv\b|dengue|vacina|\bsus\b|ecoturismo|\bonu\b|\bidh\b|futebol|brasileirão|seleção|novela|\bbbb\b|horóscopo|homicídio|assassinato|tráfico|previsão do tempo|turismo natural|conservação natural/i;
+
+const IMOB_STRICT_REGEX =
+  /imóv|imov|imobiliár|imobiliar|apartament|casa própria|minha casa|habit|construç|construc|\bincc\b|terreno|fipezap|aluguel|locação|locacao|fii\b|condomínio|condominio|incorporador|escritura|loteament|cbic|secovi/i;
+
+export function isRelevantMarketNews(title: string, summary: string, category: DailyNewsItem["category"]): boolean {
+  const text = `${title} ${summary}`.toLowerCase();
+  if (OFF_TOPIC_REGEX.test(text)) return false;
+  if (category === "imobiliario" && !IMOB_STRICT_REGEX.test(text)) return false;
+  return true;
+}
+
 // Helper aprimorado para categorizar com precisão nas 5 abas requeridas
 export function categorizeNews(
   title: string,
@@ -402,11 +402,7 @@ export function categorizeNews(
   const text = (title + " " + summary).toLowerCase();
 
   // 1. Imobiliário / Habitação / Construção / Casas / Apartamentos
-  if (
-    /imóv|imov|imobiliár|imobiliar|apartament|apto|casa\b|casas\b|habit|construç|construc|incc|terreno|fipezap|locação|locacao|aluguel|tijolo|fii|condomínio|condominio|incorporador|arremata|leilão/i.test(
-      text
-    )
-  ) {
+  if (IMOB_STRICT_REGEX.test(text)) {
     return "imobiliario";
   }
 
@@ -734,7 +730,11 @@ export async function fetchDailyNews(forceRefresh = false): Promise<{
     if (result.status === "fulfilled" && Array.isArray(result.value)) {
       for (const item of result.value) {
         const normalized = item.title.toLowerCase().trim();
-        if (!seenTitles.has(normalized) && normalized.length > 8) {
+        if (
+          !seenTitles.has(normalized) &&
+          normalized.length > 8 &&
+          isRelevantMarketNews(item.title, item.summary, item.category)
+        ) {
           seenTitles.add(normalized);
           liveItems.push(item);
         }
@@ -749,8 +749,28 @@ export async function fetchDailyNews(forceRefresh = false): Promise<{
     return timeB - timeA;
   });
 
-  // Mesclar notícias ao vivo com toda a curadoria rica de benchmarks
-  const finalItems = [...liveItems, ...BENCHMARK_DAILY_NEWS];
+  // Limitar quantidade por segmento (máx. 3 por categoria = até 15 notícias curadas e relevantes)
+  const categories: Array<DailyNewsItem["category"]> = [
+    "imobiliario",
+    "veiculos",
+    "financas",
+    "valores",
+    "politica",
+  ];
+  const MAX_PER_CATEGORY = 3;
+  const finalItems: DailyNewsItem[] = [];
+
+  for (const cat of categories) {
+    const liveCat = liveItems.filter((i) => i.category === cat).slice(0, MAX_PER_CATEGORY);
+    const needed = MAX_PER_CATEGORY - liveCat.length;
+    const benchCat =
+      needed > 0
+        ? BENCHMARK_DAILY_NEWS.filter(
+            (b) => b.category === cat && !seenTitles.has(b.title.toLowerCase().trim())
+          ).slice(0, needed)
+        : [];
+    finalItems.push(...liveCat, ...benchCat);
+  }
 
   const now = new Date();
 

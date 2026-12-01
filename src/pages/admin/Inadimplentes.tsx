@@ -3,19 +3,19 @@ import { useProfile } from "@/hooks/useProfile";
 import { supabase } from "@/integrations/supabase/client";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 import { createPortal } from "react-dom";
-import { 
-  MessageCircle, 
-  Copy, 
-  Plus, 
-  AlertTriangle, 
-  ChevronLeft, 
-  ChevronRight, 
-  Pencil, 
-  Trash2, 
-  FileText, 
-  TrendingUp, 
-  Zap, 
-  Sparkles, 
+import {
+  MessageCircle,
+  Copy,
+  Plus,
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Pencil,
+  Trash2,
+  FileText,
+  TrendingUp,
+  Zap,
+  Sparkles,
   Search,
   ShieldAlert,
   Calendar,
@@ -634,7 +634,7 @@ export default function Inadimplentes() {
           .select("grupo, cota, leads!inner(responsavel_id)")
           .eq("organizacao_id", profile.organizacao_id)
           .eq("leads.responsavel_id", profile.id);
-          
+
         const myPairs = new Set((myCarteira || []).map(c => `${c.grupo}-${c.cota}`));
         rows = rows.filter(r => myPairs.has(`${r.grupo}-${r.cota}`));
       }
@@ -706,8 +706,8 @@ export default function Inadimplentes() {
     return data.filter((d) => {
       const matchesStatus = d.status === colId;
       const matchesAdmin = administradoraFilter === "todos" || d.administradora === administradoraFilter;
-      const matchesSearch = (d.nome || "").toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          (d.grupo || "").includes(searchTerm);
+      const matchesSearch = (d.nome || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (d.grupo || "").includes(searchTerm);
       return matchesStatus && matchesAdmin && matchesSearch;
     });
   };
@@ -715,7 +715,7 @@ export default function Inadimplentes() {
   const onDragEnd = async (result: DropResult) => {
     const { destination, draggableId } = result;
     if (!destination) return;
-    
+
     const newStatus = destination.droppableId;
     const item = data.find(d => d.id === draggableId);
 
@@ -723,41 +723,41 @@ export default function Inadimplentes() {
     const dragSuccessMsg = newStatus === "cancelado"
       ? "🗑️ Cliente movido para Cancelados!"
       : newStatus === "regularizado"
-      ? "🎉 Cliente regularizado!"
-      : "✅ Status atualizado!";
+        ? "🎉 Cliente regularizado!"
+        : "✅ Status atualizado!";
     await handleKanbanDragEnd(result, data, setData, "inadimplentes", dragSuccessMsg);
 
     // Sincroniza status com a carteira (regularizado -> ativo, cancelado -> cancelado)
     if ((newStatus === "regularizado" || newStatus === "cancelado") && item && profile?.organizacao_id) {
-       try {
-         const { data: carteiraItems, error: searchError } = await supabase
-           .from("carteira")
-           .select("id")
-           .eq("grupo", item.grupo)
-           .eq("cota", item.cota)
-           .eq("organizacao_id", profile.organizacao_id);
+      try {
+        const { data: carteiraItems, error: searchError } = await supabase
+          .from("carteira")
+          .select("id")
+          .eq("grupo", item.grupo)
+          .eq("cota", item.cota)
+          .eq("organizacao_id", profile.organizacao_id);
 
-         if (searchError) throw searchError;
+        if (searchError) throw searchError;
 
-         if (carteiraItems && carteiraItems.length > 0) {
-            const targetCarteiraStatus = newStatus === "cancelado" ? "cancelado" : "ativo";
-            const { error: updateError } = await supabase
-              .from("carteira")
-              .update({ status: targetCarteiraStatus })
-              .in("id", carteiraItems.map(i => i.id));
+        if (carteiraItems && carteiraItems.length > 0) {
+          const targetCarteiraStatus = newStatus === "cancelado" ? "cancelado" : "ativo";
+          const { error: updateError } = await supabase
+            .from("carteira")
+            .update({ status: targetCarteiraStatus })
+            .in("id", carteiraItems.map(i => i.id));
 
-            if (updateError) throw updateError;
-            
-            toast.success(
-              newStatus === "cancelado"
-                ? `Carteira de ${item.nome} marcada como Cancelada!`
-                : `Carteira de ${item.nome} regularizada! (${carteiraItems.length} registros)`
-            );
-         }
-       } catch (e) {
-         console.error("Erro ao sincronizar com carteira:", e);
-         toast.error("Erro ao atualizar status na carteira");
-       }
+          if (updateError) throw updateError;
+
+          toast.success(
+            newStatus === "cancelado"
+              ? `Carteira de ${item.nome} marcada como Cancelada!`
+              : `Carteira de ${item.nome} regularizada! (${carteiraItems.length} registros)`
+          );
+        }
+      } catch (e) {
+        console.error("Erro ao sincronizar com carteira:", e);
+        toast.error("Erro ao atualizar status na carteira");
+      }
     }
   };
 
@@ -946,7 +946,7 @@ export default function Inadimplentes() {
 
       let y = 45;
       const debtors = data.filter(d => d.status !== 'regularizado' && d.status !== 'cancelado');
-      
+
       debtors.forEach((d, i) => {
         if (y > 270) { doc.addPage(); y = 20; }
         doc.text(`${i + 1}. ${d.nome} - G/C: ${d.grupo}/${d.cota} - ${d.parcelas_atrasadas} parcs (${formatCurrency(d.valor_parcela)})`, 20, y);
@@ -967,334 +967,333 @@ export default function Inadimplentes() {
 
   return (
     <div className="flex-1 flex flex-col min-h-0 relative group/main-scroll overflow-hidden">
-      <div 
+      <div
         id="inadimplentes-main-container"
         className="flex-1 overflow-y-auto space-y-6 pr-2 custom-scrollbar p-1"
       >
-      {/* Standard Header Row com Jarvis Auditoria */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-            Régua de Cobrança & Inadimplência
-          </h1>
-          <p className="text-xs text-slate-500 font-medium">
-            Auditoria automatizada pós-vencimento dia 20 e régua humanizada de recuperação
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Button 
-            size="sm"
-            onClick={() => {
-              if (avisosPendentes.length > 0) {
-                setShowAuditoriaModal(true);
-              } else {
-                handleExecutarAuditoriaMagalu();
-              }
-            }}
-            disabled={auditandoMagalu}
-            className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black uppercase text-[10px] tracking-widest rounded-xl shadow-lg shadow-indigo-500/20 flex items-center gap-2"
-          >
-            <Bot className={cn("h-4 w-4", auditandoMagalu ? "animate-spin" : "")} />
-            {auditandoMagalu ? "Auditando Magalu..." : (avisosPendentes.length > 0 ? `Avisos Prontos (${avisosPendentes.length})` : "Auditoria Portal Magalu (Dia 21)")}
-          </Button>
-
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleSincronizarInadimplentesCarteira}
-            className="border-indigo-200 hover:bg-indigo-50 text-indigo-700 font-black uppercase text-[10px] tracking-widest rounded-xl flex items-center gap-1.5"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Sincronizar Carteira
-          </Button>
-
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleExcluirTodosInadimplentes}
-            disabled={excluindoTodos || data.length === 0}
-            className="border-rose-200 hover:bg-rose-50 text-rose-600 hover:text-rose-700 font-black uppercase text-[10px] tracking-widest rounded-xl flex items-center gap-1.5"
-            title="Excluir todos os registros acumulados para limpar a grade"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            {excluindoTodos ? "Excluindo..." : "Excluir Todos"}
-          </Button>
-
-          <Button 
-            size="sm" 
-            onClick={() => { 
-              setShowAdd(true); 
-              setEditingItem(null); 
-              setForm({ 
-                nome: "", celular: "", tipo_consorcio: "", valor_parcela: "", 
-                parcelas_pagas: "", parcelas_atrasadas: "", grupo: "", cota: "", 
-                administradora: "" 
-              }); 
-            }} 
-            className="bg-emerald-500 hover:bg-emerald-600 font-black uppercase text-[10px] tracking-widest rounded-xl"
-          >
-            <Plus className="mr-2 h-4 w-4" /> Novo Contato
-          </Button>
-        </div>
-      </div>
-
-      {/* Banner de Aviso Jarvis (quando há cotas auditadas aguardando aprovação no CRM) */}
-      {avisosPendentes.length > 0 && (
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 via-indigo-50 to-white border border-indigo-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-500/20">
-              <Bot className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-black text-indigo-950 uppercase tracking-wider">
-                Jarvis: {avisosPendentes.length} aviso(s) de cobrança preventiva aguardando sua confirmação!
-              </p>
-              <p className="text-xs text-indigo-700 font-medium">
-                Parcelas do dia 20 identificadas em aberto no Portal Magalu. A 2ª via e mensagens empáticas já estão prontas.
-              </p>
-            </div>
+        {/* Standard Header Row com Jarvis Auditoria */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+            <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
+              Régua de Cobrança & Inadimplência
+            </h1>
+            <p className="text-xs text-slate-500 font-medium">
+              Auditoria automatizada pós-vencimento dia 20 e régua humanizada de recuperação
+            </p>
           </div>
-          <Button
-            size="sm"
-            onClick={() => setShowAuditoriaModal(true)}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-black uppercase text-[10px] tracking-widest rounded-xl shrink-0"
-          >
-            Revisar & Aprovar Disparos
-          </Button>
-        </div>
-      )}
 
-      {/* Grid of Compact Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {/* Card 1: Total Atraso */}
-        <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-lg shadow-rose-500/20 transition-all hover:scale-[1.02]">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-white/20">
-              <AlertTriangle className="h-5 w-5" />
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Button
+              size="sm"
+              onClick={() => {
+                if (avisosPendentes.length > 0) {
+                  setShowAuditoriaModal(true);
+                } else {
+                  handleExecutarAuditoriaMagalu();
+                }
+              }}
+              disabled={auditandoMagalu}
+              className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black uppercase text-[10px] tracking-widest rounded-xl shadow-lg shadow-indigo-500/20 flex items-center gap-2"
+            >
+              <Bot className={cn("h-4 w-4", auditandoMagalu ? "animate-spin" : "")} />
+              {auditandoMagalu ? "Auditando Magalu..." : (avisosPendentes.length > 0 ? `Avisos Prontos (${avisosPendentes.length})` : "Auditoria Portal Magalu (Dia 21)")}
+            </Button>
+
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleSincronizarInadimplentesCarteira}
+              className="border-indigo-200 hover:bg-indigo-50 text-indigo-700 font-black uppercase text-[10px] tracking-widest rounded-xl flex items-center gap-1.5"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Sincronizar Carteira
+            </Button>
+
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleExcluirTodosInadimplentes}
+              disabled={excluindoTodos || data.length === 0}
+              className="border-rose-200 hover:bg-rose-50 text-rose-600 hover:text-rose-700 font-black uppercase text-[10px] tracking-widest rounded-xl flex items-center gap-1.5"
+              title="Excluir todos os registros acumulados para limpar a grade"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              {excluindoTodos ? "Excluindo..." : "Excluir Todos"}
+            </Button>
+
+            <Button
+              size="sm"
+              onClick={() => {
+                setShowAdd(true);
+                setEditingItem(null);
+                setForm({
+                  nome: "", celular: "", tipo_consorcio: "", valor_parcela: "",
+                  parcelas_pagas: "", parcelas_atrasadas: "", grupo: "", cota: "",
+                  administradora: ""
+                });
+              }}
+              className="bg-emerald-500 hover:bg-emerald-600 font-black uppercase text-[10px] tracking-widest rounded-xl"
+            >
+              <Plus className="mr-2 h-4 w-4" /> Novo Contato
+            </Button>
+          </div>
+        </div>
+
+        {/* Banner de Aviso Jarvis (quando há cotas auditadas aguardando aprovação no CRM) */}
+        {avisosPendentes.length > 0 && (
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 via-indigo-50 to-white border border-indigo-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-500/20">
+                <Bot className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-xs font-black text-indigo-950 uppercase tracking-wider">
+                  Jarvis: {avisosPendentes.length} aviso(s) de cobrança preventiva aguardando sua confirmação!
+                </p>
+                <p className="text-xs text-indigo-700 font-medium">
+                  Parcelas do dia 20 identificadas em aberto no Portal Magalu. A 2ª via e mensagens empáticas já estão prontas.
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-[10px] font-black uppercase opacity-80 tracking-widest leading-tight">Total Atraso</p>
-              <div className="flex items-baseline gap-1 mt-0.5">
-                <p className="text-xl font-black">{totalEmAtraso}</p>
-                <span className="text-[9px] opacity-80 font-bold uppercase tracking-tighter">clientes</span>
+            <Button
+              size="sm"
+              onClick={() => setShowAuditoriaModal(true)}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white font-black uppercase text-[10px] tracking-widest rounded-xl shrink-0"
+            >
+              Revisar & Aprovar Disparos
+            </Button>
+          </div>
+        )}
+
+        {/* Grid of Compact Stats Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {/* Card 1: Total Atraso */}
+          <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-lg shadow-rose-500/20 transition-all hover:scale-[1.02]">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-white/20">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-[10px] font-black uppercase opacity-80 tracking-widest leading-tight">Total Atraso</p>
+                <div className="flex items-baseline gap-1 mt-0.5">
+                  <p className="text-xl font-black">{totalEmAtraso}</p>
+                  <span className="text-[9px] opacity-80 font-bold uppercase tracking-tighter">clientes</span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Card 2: Montante Ativo */}
-        <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg shadow-orange-500/20 transition-all hover:scale-[1.02]">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-white/20">
-              <TrendingUp className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-[10px] font-black uppercase opacity-80 tracking-widest leading-tight">Montante Ativo</p>
-              <p className="text-xl font-black mt-0.5">{formatCurrency(vlrAtraso)}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 3: Recuperação */}
-        <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.02]">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-white/20">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-[10px] font-black uppercase opacity-80 tracking-widest leading-tight">Recuperação</p>
-              <p className="text-xl font-black mt-0.5">{data.length > 0 ? Math.round((data.filter(d => d.status === 'regularizado').length / data.length) * 100) : 0}%</p>
+          {/* Card 2: Montante Ativo */}
+          <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg shadow-orange-500/20 transition-all hover:scale-[1.02]">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-white/20">
+                <TrendingUp className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-[10px] font-black uppercase opacity-80 tracking-widest leading-tight">Montante Ativo</p>
+                <p className="text-xl font-black mt-0.5">{formatCurrency(vlrAtraso)}</p>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Card 4: WhatsApp */}
-        <button 
-          onClick={() => setShowCopy(true)} 
-          className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/20 transition-all hover:scale-[1.02] flex items-center gap-3 text-left w-full border-none group cursor-pointer"
-        >
-          <div className="p-2 rounded-xl bg-white/20 group-hover:animate-bounce">
-            <WhatsAppIcon className="h-5 w-5 text-white" />
+          {/* Card 3: Recuperação */}
+          <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.02]">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-white/20">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-[10px] font-black uppercase opacity-80 tracking-widest leading-tight">Recuperação</p>
+                <p className="text-xl font-black mt-0.5">{data.length > 0 ? Math.round((data.filter(d => d.status === 'regularizado').length / data.length) * 100) : 0}%</p>
+              </div>
+            </div>
           </div>
-          <div>
-            <p className="text-[10px] font-black uppercase opacity-80 tracking-widest leading-tight">WhatsApp</p>
-            <p className="text-xs font-bold mt-0.5 opacity-90">Régua de Cobrança</p>
-          </div>
-        </button>
 
-        {/* Card 5: Relatório */}
-        <button 
-          onClick={handleGenerateReport} 
-          className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-[1.02] flex items-center gap-3 text-left w-full border-none cursor-pointer"
-        >
-          <div className="p-2 rounded-xl bg-white/20">
-            <FileText className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <p className="text-[10px] font-black uppercase opacity-80 tracking-widest leading-tight">Relatório</p>
-            <p className="text-xs font-bold mt-0.5 opacity-90">Gerar PDF</p>
-          </div>
-        </button>
-      </div>
-
-      {/* Control Strip */}
-      <div className="flex flex-col lg:flex-row items-center gap-4 bg-white/50 backdrop-blur-md p-2 rounded-2xl border border-white/20 shadow-xl">
-        <div className="relative flex-1 w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input 
-            placeholder="Filtro rápido: nome, grupo ou cota..." 
-            className="pl-10 h-12 bg-white border-slate-100 rounded-xl font-medium" 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-        
-        <div className="flex items-center bg-white p-1 rounded-xl border border-slate-100 h-12 shrink-0">
+          {/* Card 4: WhatsApp */}
           <button
-            onClick={() => setIsWideView(false)}
-            className={`px-4 h-full rounded-lg text-[10px] font-black uppercase tracking-tighter transition-all ${!isWideView ? "bg-slate-900 text-white shadow-lg" : "text-slate-400"}`}
+            onClick={() => setShowCopy(true)}
+            className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/20 transition-all hover:scale-[1.02] flex items-center gap-3 text-left w-full border-none group cursor-pointer"
           >
-            Padrão
+            <div className="p-2 rounded-xl bg-white/20 group-hover:animate-bounce">
+              <WhatsAppIcon className="h-5 w-5 text-white" />
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase opacity-80 tracking-widest leading-tight">WhatsApp</p>
+              <p className="text-xs font-bold mt-0.5 opacity-90">Régua de Cobrança</p>
+            </div>
           </button>
+
+          {/* Card 5: Relatório */}
           <button
-            onClick={() => setIsWideView(true)}
-            className={`px-4 h-full rounded-lg text-[10px] font-black uppercase tracking-tighter transition-all ${isWideView ? "bg-slate-900 text-white shadow-lg" : "text-slate-400"}`}
+            onClick={handleGenerateReport}
+            className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-[1.02] flex items-center gap-3 text-left w-full border-none cursor-pointer"
           >
-            Wide
+            <div className="p-2 rounded-xl bg-white/20">
+              <FileText className="h-5 w-5 text-white" />
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase opacity-80 tracking-widest leading-tight">Relatório</p>
+              <p className="text-xs font-bold mt-0.5 opacity-90">Gerar PDF</p>
+            </div>
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowCanceladosOnly((prev) => !prev)}
-          className={`h-12 px-4 rounded-xl border text-[10px] font-black uppercase tracking-wider flex items-center gap-2 transition-all shrink-0 ${
-            showCanceladosOnly
-              ? "bg-red-700 text-white border-red-800 shadow-lg shadow-red-700/20"
-              : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
-          }`}
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          <span>Lixeira: Cancelados ({data.filter(d => d.status === "cancelado").length})</span>
-        </button>
+        {/* Control Strip */}
+        <div className="flex flex-col lg:flex-row items-center gap-4 bg-white/50 backdrop-blur-md p-2 rounded-2xl border border-white/20 shadow-xl">
+          <div className="relative flex-1 w-full">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Input
+              placeholder="Filtro rápido: nome, grupo ou cota..."
+              className="pl-10 h-12 bg-white border-slate-100 rounded-xl font-medium"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
 
-        <Tabs value={administradoraFilter} onValueChange={setAdministradoraFilter} className="shrink-0 w-full lg:w-auto">
-          <TabsList className="h-12 bg-white border border-slate-100 p-1 rounded-xl w-full">
-            <TabsTrigger value="todos" className="text-[10px] font-black uppercase tracking-tighter px-4">Todos</TabsTrigger>
-            {ADMINISTRADORAS.map(admin => (
-              <TabsTrigger key={admin} value={admin} className="text-[10px] font-black uppercase tracking-tighter px-4">{admin}</TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      </div>
+          <div className="flex items-center bg-white p-1 rounded-xl border border-slate-100 h-12 shrink-0">
+            <button
+              onClick={() => setIsWideView(false)}
+              className={`px-4 h-full rounded-lg text-[10px] font-black uppercase tracking-tighter transition-all ${!isWideView ? "bg-slate-900 text-white shadow-lg" : "text-slate-400"}`}
+            >
+              Padrão
+            </button>
+            <button
+              onClick={() => setIsWideView(true)}
+              className={`px-4 h-full rounded-lg text-[10px] font-black uppercase tracking-tighter transition-all ${isWideView ? "bg-slate-900 text-white shadow-lg" : "text-slate-400"}`}
+            >
+              Wide
+            </button>
+          </div>
 
-      {/* Advanced Kanban Board */}
-      <DragDropContext 
-        onDragEnd={onDragEnd}
-        onDragStart={() => { isDraggingCardRef.current = true; }}
-      >
-        <div 
-          ref={kanbanRef}
-          className="flex overflow-x-auto pb-6 no-scrollbar min-h-[600px] gap-4"
+          <button
+            type="button"
+            onClick={() => setShowCanceladosOnly((prev) => !prev)}
+            className={`h-12 px-4 rounded-xl border text-[10px] font-black uppercase tracking-wider flex items-center gap-2 transition-all shrink-0 ${showCanceladosOnly
+                ? "bg-red-700 text-white border-red-800 shadow-lg shadow-red-700/20"
+                : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
+              }`}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>Lixeira: Cancelados ({data.filter(d => d.status === "cancelado").length})</span>
+          </button>
+
+          <Tabs value={administradoraFilter} onValueChange={setAdministradoraFilter} className="shrink-0 w-full lg:w-auto">
+            <TabsList className="h-12 bg-white border border-slate-100 p-1 rounded-xl w-full">
+              <TabsTrigger value="todos" className="text-[10px] font-black uppercase tracking-tighter px-4">Todos</TabsTrigger>
+              {ADMINISTRADORAS.map(admin => (
+                <TabsTrigger key={admin} value={admin} className="text-[10px] font-black uppercase tracking-tighter px-4">{admin}</TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
+
+        {/* Advanced Kanban Board */}
+        <DragDropContext
+          onDragEnd={onDragEnd}
+          onDragStart={() => { isDraggingCardRef.current = true; }}
         >
-          {DEFAULT_COLUMNS.filter(col => !showCanceladosOnly || col.id === "cancelado").map((col, i) => {
-            if (!showCanceladosOnly && isMobile && i !== mobileColIdx) return null;
-            const items = getColumnItems(col.id);
-            const colLabel = columnLabels[col.id as keyof typeof columnLabels];
-            const colTotal = items.reduce((s, item) => s + (item.valor_parcela * item.parcelas_atrasadas), 0);
-            
-            return (
-              <div 
-                key={col.id} 
-                className={cn(
-                  "flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-500 shrink-0 relative",
-                  isMobile ? "w-full" : ""
-                )}
-                style={{ 
-                  width: isMobile ? "100%" : (columnWidths[col.id] || (isWideView ? 200 : 300)),
-                  minWidth: isMobile ? "100%" : (isWideView ? 160 : 250)
-                }}
-              >
-                {/* Column Header */}
-                <div className="flex flex-col mb-4 px-2">
-                   <div className="flex items-center justify-between mb-1">
+          <div
+            ref={kanbanRef}
+            className="flex overflow-x-auto pb-6 no-scrollbar min-h-[600px] gap-4"
+          >
+            {DEFAULT_COLUMNS.filter(col => !showCanceladosOnly || col.id === "cancelado").map((col, i) => {
+              if (!showCanceladosOnly && isMobile && i !== mobileColIdx) return null;
+              const items = getColumnItems(col.id);
+              const colLabel = columnLabels[col.id as keyof typeof columnLabels];
+              const colTotal = items.reduce((s, item) => s + (item.valor_parcela * item.parcelas_atrasadas), 0);
+
+              return (
+                <div
+                  key={col.id}
+                  className={cn(
+                    "flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-500 shrink-0 relative",
+                    isMobile ? "w-full" : ""
+                  )}
+                  style={{
+                    width: isMobile ? "100%" : (columnWidths[col.id] || (isWideView ? 200 : 300)),
+                    minWidth: isMobile ? "100%" : (isWideView ? 160 : 250)
+                  }}
+                >
+                  {/* Column Header */}
+                  <div className="flex flex-col mb-4 px-2">
+                    <div className="flex items-center justify-between mb-1">
                       <div className="flex items-center gap-2 group/header">
-                         <span className={`h-2.5 w-2.5 rounded-full ${col.dot}`} />
-                         {editingStage === col.id ? (
-                           <Input 
-                             autoFocus
-                             className="h-6 py-0 px-1 text-[11px] font-black uppercase tracking-[1px] w-32 border-slate-200"
-                             value={colLabel}
-                             onChange={e => setColumnLabels({...columnLabels, [col.id]: e.target.value})}
-                             onBlur={() => setEditingStage(null)}
-                             onKeyDown={e => e.key === 'Enter' && setEditingStage(null)}
-                           />
-                         ) : (
-                           <span 
-                             className="font-black text-[11px] uppercase tracking-[1px] text-slate-500 cursor-pointer hover:text-slate-900 flex items-center gap-1"
-                             onClick={() => setEditingStage(col.id)}
-                           >
-                             {colLabel}
-                             <Pencil className="h-2.5 w-2.5 opacity-0 group-hover/header:opacity-100" />
-                           </span>
-                         )}
+                        <span className={`h-2.5 w-2.5 rounded-full ${col.dot}`} />
+                        {editingStage === col.id ? (
+                          <Input
+                            autoFocus
+                            className="h-6 py-0 px-1 text-[11px] font-black uppercase tracking-[1px] w-32 border-slate-200"
+                            value={colLabel}
+                            onChange={e => setColumnLabels({ ...columnLabels, [col.id]: e.target.value })}
+                            onBlur={() => setEditingStage(null)}
+                            onKeyDown={e => e.key === 'Enter' && setEditingStage(null)}
+                          />
+                        ) : (
+                          <span
+                            className="font-black text-[11px] uppercase tracking-[1px] text-slate-500 cursor-pointer hover:text-slate-900 flex items-center gap-1"
+                            onClick={() => setEditingStage(col.id)}
+                          >
+                            {colLabel}
+                            <Pencil className="h-2.5 w-2.5 opacity-0 group-hover/header:opacity-100" />
+                          </span>
+                        )}
                       </div>
                       <span className="bg-slate-100 text-slate-500 text-[9px] font-black px-1.5 py-0.5 rounded-full">{items.length}</span>
-                   </div>
-                   <div className="flex justify-between items-center mb-2">
+                    </div>
+                    <div className="flex justify-between items-center mb-2">
                       <p className="text-[9px] font-bold text-slate-400 uppercase">Total: {formatCurrency(colTotal)}</p>
-                   </div>
-                   <div className={`h-1.5 w-full rounded-full bg-slate-100 overflow-hidden`}>
-                      <div className={`h-full bg-gradient-to-r ${col.color}`} style={{ width: `${Math.min(100, (items.length/data.length)*100)}%` }} />
-                   </div>
-                </div>
+                    </div>
+                    <div className={`h-1.5 w-full rounded-full bg-slate-100 overflow-hidden`}>
+                      <div className={`h-full bg-gradient-to-r ${col.color}`} style={{ width: `${Math.min(100, (items.length / data.length) * 100)}%` }} />
+                    </div>
+                  </div>
 
-                {!isMobile && (
-                  <div
-                    onMouseDown={(e: any) => startResizing(col.id, e)}
-                    className="absolute right-[-8px] top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-primary/30 active:bg-primary transition-colors z-10"
-                  />
-                )}
-
-                <Droppable droppableId={col.id}>
-                  {(provided, snapshot) => (
+                  {!isMobile && (
                     <div
-                      ref={provided.innerRef}
-                      {...provided.droppableProps}
-                      className={`flex-1 rounded-[32px] bg-slate-100/30 border-2 border-dashed border-slate-200/50 p-2 transition-all min-h-[500px] ${snapshot.isDraggingOver ? "bg-slate-100 border-primary/20 scale-100" : ""}`}
-                    >
-                      <div className="space-y-3">
-                        {items.map((item, idx) => (
-                          <Draggable draggableId={item.id} index={idx} key={item.id}>
-                            {(prov, snap) => {
-                              const cardContent = (
-                                <div
-                                  ref={prov.innerRef}
-                                  {...prov.draggableProps}
-                                  {...prov.dragHandleProps}
-                                  onClick={() => handleEdit(item)}
-                                  className={cn(
-                                    "relative group bg-white rounded-3xl p-4 shadow-sm border border-slate-100 transition-all hover:shadow-xl",
-                                    snap.isDragging ? "shadow-2xl ring-2 ring-primary/20 rotate-2 z-[9999]" : "",
-                                    isWideView ? "p-3" : "p-4"
-                                  )}
-                                  style={{
-                                    ...prov.draggableProps.style,
-                                    width: snap.isDragging ? (isMobile ? "calc(100% - 24px)" : (columnWidths[col.id] || (isWideView ? 200 : 300)) - 16) : "auto"
-                                  }}
-                                >
-                                  <div className="flex items-start justify-between mb-3">
-                                     <div className="flex-1 min-w-0">
+                      onMouseDown={(e: any) => startResizing(col.id, e)}
+                      className="absolute right-[-8px] top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-primary/30 active:bg-primary transition-colors z-10"
+                    />
+                  )}
+
+                  <Droppable droppableId={col.id}>
+                    {(provided, snapshot) => (
+                      <div
+                        ref={provided.innerRef}
+                        {...provided.droppableProps}
+                        className={`flex-1 rounded-[32px] bg-slate-100/30 border-2 border-dashed border-slate-200/50 p-2 transition-all min-h-[500px] ${snapshot.isDraggingOver ? "bg-slate-100 border-primary/20 scale-100" : ""}`}
+                      >
+                        <div className="space-y-3">
+                          {items.map((item, idx) => (
+                            <Draggable draggableId={item.id} index={idx} key={item.id}>
+                              {(prov, snap) => {
+                                const cardContent = (
+                                  <div
+                                    ref={prov.innerRef}
+                                    {...prov.draggableProps}
+                                    {...prov.dragHandleProps}
+                                    onClick={() => handleEdit(item)}
+                                    className={cn(
+                                      "relative group bg-white rounded-3xl p-4 shadow-sm border border-slate-100 transition-all hover:shadow-xl",
+                                      snap.isDragging ? "shadow-2xl ring-2 ring-primary/20 rotate-2 z-[9999]" : "",
+                                      isWideView ? "p-3" : "p-4"
+                                    )}
+                                    style={{
+                                      ...prov.draggableProps.style,
+                                      width: snap.isDragging ? (isMobile ? "calc(100% - 24px)" : (columnWidths[col.id] || (isWideView ? 200 : 300)) - 16) : "auto"
+                                    }}
+                                  >
+                                    <div className="flex items-start justify-between mb-3">
+                                      <div className="flex-1 min-w-0">
                                         <h4 className={cn("font-black text-slate-900 truncate uppercase tracking-tighter", isWideView ? "text-xs" : "text-sm")}>{formatToUpper(item.nome)}</h4>
                                         <div className="flex items-center gap-1.5 mt-1">
-                                           <span className="text-[9px] font-black text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded uppercase">G {formatToFourDigits(item.grupo)}</span>
-                                           <span className="text-[9px] font-black text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded uppercase">{formatToUpper(item.administradora)}</span>
+                                          <span className="text-[9px] font-black text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded uppercase">G {formatToFourDigits(item.grupo)}</span>
+                                          <span className="text-[9px] font-black text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded uppercase">{formatToUpper(item.administradora)}</span>
                                         </div>
-                                     </div>
-                                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                       <button 
-                                          onClick={(e) => { 
-                                            e.stopPropagation(); 
+                                      </div>
+                                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <button
+                                          onClick={(e) => {
+                                            e.stopPropagation();
                                             if (item.celular) {
                                               const num = item.celular.replace(/\D/g, '');
                                               const mesInfo = magaluPortalWorker.getMesVigenteInfo();
@@ -1314,12 +1313,12 @@ export default function Inadimplentes() {
                                           }}
                                           className="p-1.5 text-emerald-500 bg-emerald-50 hover:bg-emerald-100 hover:text-emerald-700 rounded-lg transition-colors"
                                           title="Chamar no WhatsApp com mensagem e código de barras"
-                                       >
+                                        >
                                           <WhatsAppIcon className="h-4 w-4" />
-                                       </button>
-                                       <button 
-                                          onClick={(e) => { 
-                                            e.stopPropagation(); 
+                                        </button>
+                                        <button
+                                          onClick={(e) => {
+                                            e.stopPropagation();
                                             const mesInfo = magaluPortalWorker.getMesVigenteInfo();
                                             const linhaDigitavel = (item as any).linha_digitavel || magaluPortalWorker.obterLinhaDigitavel(item.grupo, item.cota, item.valor_parcela, mesInfo.vencimentoEfetivo);
                                             const msg = magaluPortalWorker.gerarAvisoHumanizado({
@@ -1337,124 +1336,124 @@ export default function Inadimplentes() {
                                           }}
                                           className="p-1.5 text-sky-500 bg-sky-50 hover:bg-sky-100 hover:text-sky-700 rounded-lg transition-colors"
                                           title="Chamar no Telegram com aviso e código de barras"
-                                       >
+                                        >
                                           <TelegramIcon className="h-4 w-4" />
-                                       </button>
-                                       {item.status === "cancelado" ? (
-                                         <button
-                                           onClick={(e) => handleMoveStatus(item, "em_atraso", e)}
-                                           className="p-1.5 text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
-                                           title="Restaurar para Em Atraso"
-                                         >
-                                           <RotateCcw className="h-4 w-4" />
-                                         </button>
-                                       ) : (
-                                         <button
-                                           onClick={(e) => handleMoveStatus(item, "cancelado", e)}
-                                           className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
-                                           title="Mover para Lixeira / Cancelados"
-                                         >
-                                           <Ban className="h-4 w-4" />
-                                         </button>
-                                       )}
-                                       <button 
+                                        </button>
+                                        {item.status === "cancelado" ? (
+                                          <button
+                                            onClick={(e) => handleMoveStatus(item, "em_atraso", e)}
+                                            className="p-1.5 text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
+                                            title="Restaurar para Em Atraso"
+                                          >
+                                            <RotateCcw className="h-4 w-4" />
+                                          </button>
+                                        ) : (
+                                          <button
+                                            onClick={(e) => handleMoveStatus(item, "cancelado", e)}
+                                            className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                                            title="Mover para Lixeira / Cancelados"
+                                          >
+                                            <Ban className="h-4 w-4" />
+                                          </button>
+                                        )}
+                                        <button
                                           onClick={(e) => handleDelete(item.id, e)}
                                           className="p-1.5 text-rose-400 bg-rose-50 hover:bg-rose-100 hover:text-rose-600 rounded-lg transition-colors"
                                           title="Excluir permanentemente"
-                                       >
+                                        >
                                           <Trash2 className="h-4 w-4" />
-                                       </button>
-                                     </div>
-                                  </div>
+                                        </button>
+                                      </div>
+                                    </div>
 
-                                  <div className="flex items-center justify-between mt-4 pt-3 border-t border-slate-50">
-                                     <div className="flex flex-col">
+                                    <div className="flex items-center justify-between mt-4 pt-3 border-t border-slate-50">
+                                      <div className="flex flex-col">
                                         <p className="text-[9px] font-black uppercase text-slate-400 tracking-widest leading-none">Dívida Total</p>
                                         <p className={cn("font-black text-slate-900 mt-1", isWideView ? "text-xs" : "text-sm")}>{formatCurrency((magaluPortalWorker.obterDadosConfirmados(item.grupo, item.cota)?.valor || item.valor_parcela) * item.parcelas_atrasadas)}</p>
-                                     </div>
-                                     <div className={cn(
-                                       "p-2 rounded-xl flex items-center gap-1.5",
-                                       item.status === 'regularizado' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600',
-                                       isWideView ? "p-1.5" : "p-2"
-                                     )}>
+                                      </div>
+                                      <div className={cn(
+                                        "p-2 rounded-xl flex items-center gap-1.5",
+                                        item.status === 'regularizado' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600',
+                                        isWideView ? "p-1.5" : "p-2"
+                                      )}>
                                         <ShieldAlert className="h-3 w-3" />
                                         <span className="text-[10px] font-black">{item.parcelas_atrasadas}x</span>
-                                     </div>
+                                      </div>
+                                    </div>
                                   </div>
-                                </div>
-                              );
+                                );
 
-                              if (snap.isDragging) {
-                                return createPortal(cardContent, document.body);
-                              }
-                              return cardContent;
-                            }}
-                          </Draggable>
-                        ))}
-                        {provided.placeholder}
+                                if (snap.isDragging) {
+                                  return createPortal(cardContent, document.body);
+                                }
+                                return cardContent;
+                              }}
+                            </Draggable>
+                          ))}
+                          {provided.placeholder}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </Droppable>
-              </div>
-            );
-          })}
-        </div>
-      </DragDropContext>
+                    )}
+                  </Droppable>
+                </div>
+              );
+            })}
+          </div>
+        </DragDropContext>
 
-      {/* Modern Dialogs (Already maintained but visually polished) */}
-      <Dialog open={showAdd} onOpenChange={(open) => { setShowAdd(open); if (!open) setEditingItem(null); }}>
-        {/* ... Dialog content remains clean and operational ... */}
-        <DialogContent className="max-w-2xl bg-white rounded-[32px] border-none p-8">
-           <DialogHeader><DialogTitle className="text-2xl font-black">{editingItem ? "Editar Devedor" : "Novo Inadimplente"}</DialogTitle></DialogHeader>
-           <div className="grid grid-cols-2 gap-4 mt-6">
+        {/* Modern Dialogs (Already maintained but visually polished) */}
+        <Dialog open={showAdd} onOpenChange={(open) => { setShowAdd(open); if (!open) setEditingItem(null); }}>
+          {/* ... Dialog content remains clean and operational ... */}
+          <DialogContent className="max-w-2xl bg-white rounded-[32px] border-none p-8">
+            <DialogHeader><DialogTitle className="text-2xl font-black">{editingItem ? "Editar Devedor" : "Novo Inadimplente"}</DialogTitle></DialogHeader>
+            <div className="grid grid-cols-2 gap-4 mt-6">
               <div className="col-span-2 space-y-1.5">
-                 <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Nome Completo</Label>
-                 <Input value={form.nome} onChange={e => setForm({...form, nome: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
+                <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Nome Completo</Label>
+                <Input value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} className="h-12 bg-slate-50 border-none rounded-xl" />
               </div>
               <div className="space-y-1.5">
-                 <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Celular</Label>
-                 <Input value={form.celular} onChange={e => setForm({...form, celular: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
+                <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Celular</Label>
+                <Input value={form.celular} onChange={e => setForm({ ...form, celular: e.target.value })} className="h-12 bg-slate-50 border-none rounded-xl" />
               </div>
               <div className="space-y-1.5">
-                 <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Administradora</Label>
-                 <Select value={form.administradora || "none"} onValueChange={v => setForm({...form, administradora: v})}>
-                    <SelectTrigger className="h-12 bg-slate-50 border-none rounded-xl">
-                      <SelectValue placeholder="Administradora" />
-                    </SelectTrigger>
-                    <SelectContent>{ADMINISTRADORAS.map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent>
-                 </Select>
+                <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Administradora</Label>
+                <Select value={form.administradora || "none"} onValueChange={v => setForm({ ...form, administradora: v })}>
+                  <SelectTrigger className="h-12 bg-slate-50 border-none rounded-xl">
+                    <SelectValue placeholder="Administradora" />
+                  </SelectTrigger>
+                  <SelectContent>{ADMINISTRADORAS.map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent>
+                </Select>
               </div>
               <div className="space-y-1.5">
-                 <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Parcelas Atrasadas</Label>
-                 <Input type="number" value={form.parcelas_atrasadas} onChange={e => setForm({...form, parcelas_atrasadas: e.target.value})} className="h-12 bg-red-50 border-none rounded-xl text-red-600 font-bold" />
+                <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Parcelas Atrasadas</Label>
+                <Input type="number" value={form.parcelas_atrasadas} onChange={e => setForm({ ...form, parcelas_atrasadas: e.target.value })} className="h-12 bg-red-50 border-none rounded-xl text-red-600 font-bold" />
               </div>
               <div className="space-y-1.5">
-                 <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Valor Parcela</Label>
-                 <Input type="number" value={form.valor_parcela} onChange={e => setForm({...form, valor_parcela: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
+                <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Valor Parcela</Label>
+                <Input type="number" value={form.valor_parcela} onChange={e => setForm({ ...form, valor_parcela: e.target.value })} className="h-12 bg-slate-50 border-none rounded-xl" />
               </div>
               <div className="space-y-1.5">
-                 <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Grupo</Label>
-                 <Input value={form.grupo} onChange={e => setForm({...form, grupo: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
+                <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Grupo</Label>
+                <Input value={form.grupo} onChange={e => setForm({ ...form, grupo: e.target.value })} className="h-12 bg-slate-50 border-none rounded-xl" />
               </div>
               <div className="space-y-1.5">
-                 <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Cota</Label>
-                 <Input value={form.cota} onChange={e => setForm({...form, cota: e.target.value})} className="h-12 bg-slate-50 border-none rounded-xl" />
+                <Label className="text-[10px] font-black uppercase text-slate-400 tracking-widest pl-1">Cota</Label>
+                <Input value={form.cota} onChange={e => setForm({ ...form, cota: e.target.value })} className="h-12 bg-slate-50 border-none rounded-xl" />
               </div>
-           </div>
-           <div className="flex gap-2 mt-8">
+            </div>
+            <div className="flex gap-2 mt-8">
               <Button variant="ghost" onClick={() => setShowAdd(false)} className="h-12 flex-1 rounded-xl font-black uppercase text-[10px] tracking-widest text-slate-400">Cancelar</Button>
               <Button onClick={handleSave} disabled={saving} className="h-12 flex-2 bg-slate-900 hover:bg-black text-white rounded-xl font-black uppercase text-[10px] tracking-widest">
-                 {saving ? "Processando..." : (editingItem ? "Salvar Alterações" : "Adicionar Registro")}
+                {saving ? "Processando..." : (editingItem ? "Salvar Alterações" : "Adicionar Registro")}
               </Button>
-           </div>
-        </DialogContent>
-      </Dialog>
+            </div>
+          </DialogContent>
+        </Dialog>
 
-      <Dialog open={showCopy} onOpenChange={setShowCopy}>
-        <DialogContent className="max-w-xl bg-white rounded-[32px] border-none p-8">
-           <DialogHeader><DialogTitle className="text-2xl font-black">Régua de WhatsApp</DialogTitle></DialogHeader>
-           <div className="space-y-4 mt-6">
+        <Dialog open={showCopy} onOpenChange={setShowCopy}>
+          <DialogContent className="max-w-xl bg-white rounded-[32px] border-none p-8">
+            <DialogHeader><DialogTitle className="text-2xl font-black">Régua de WhatsApp</DialogTitle></DialogHeader>
+            <div className="space-y-4 mt-6">
               <Textarea rows={6} value={copyTemplate} onChange={e => setCopyTemplate(e.target.value)} className="bg-slate-50 border-none rounded-2xl p-4 text-sm" />
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <button onClick={() => {
@@ -1483,7 +1482,7 @@ export default function Inadimplentes() {
                   toast.success('Mensagens copiadas com sucesso!');
                 }} className="h-14 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black uppercase text-[10px] tracking-widest rounded-2xl transition-all">Copiar Texto</button>
 
-                <button 
+                <button
                   onClick={handleDispararCobrancaPreventiva}
                   disabled={disparando}
                   className="h-14 bg-emerald-500 hover:bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest shadow-lg shadow-emerald-500/20 rounded-2xl flex items-center justify-center gap-2 transition-all disabled:opacity-50"
@@ -1492,198 +1491,198 @@ export default function Inadimplentes() {
                   {disparando ? "Disparando..." : "Disparar Automático (Evolution/Make)"}
                 </button>
               </div>
-           </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Modal de Auditoria e Aprovação de Disparos Jarvis (Portal Magalu - Dia 21) */}
-      <Dialog open={showAuditoriaModal} onOpenChange={setShowAuditoriaModal}>
-        <DialogContent className="max-w-3xl bg-white rounded-[32px] border-none p-6 sm:p-8 max-h-[90vh] flex flex-col">
-          <DialogHeader>
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-indigo-500/20">
-                <Bot className="h-6 w-6" />
-              </div>
-              <div>
-                <DialogTitle className="text-xl sm:text-2xl font-black text-slate-900">
-                  {`Auditoria Portal Magalu • Inadimplência do Mês Vigente (${magaluPortalWorker.getMesVigenteInfo().rotuloMesAno})`}
-                </DialogTitle>
-                <p className="text-xs text-slate-500 mt-1">
-                  {`Regra: Vencimento dia 20 (ou próximo dia útil: ${magaluPortalWorker.getMesVigenteInfo().vencimentoEfetivo}). Raspagem oficial a partir de ${magaluPortalWorker.getMesVigenteInfo().dataInicioRaspagem}.`}
-                </p>
-              </div>
             </div>
-          </DialogHeader>
+          </DialogContent>
+        </Dialog>
 
-          <div className="flex-1 overflow-y-auto pr-1 space-y-4 my-4 custom-scrollbar">
-            {avisosPendentes.length === 0 ? (
-              <div className="p-12 text-center rounded-2xl bg-slate-50 border border-slate-100">
-                <CheckCircle2 className="h-12 w-12 text-emerald-500 mx-auto mb-3" />
-                <p className="text-base font-black text-slate-900">Nenhuma cota inadimplente detectada!</p>
-                <p className="text-xs text-slate-500 mt-1">Todas as cotas auditadas no Portal Magalu constam com parcelas regularizadas.</p>
-                <Button 
-                  onClick={handleExecutarAuditoriaMagalu} 
-                  disabled={auditandoMagalu}
-                  className="mt-4 bg-slate-900 text-white rounded-xl text-xs font-bold"
-                >
-                  <RefreshCw className={cn("mr-2 h-4 w-4", auditandoMagalu ? "animate-spin" : "")} />
-                  Reexecutar Auditoria
-                </Button>
+        {/* Modal de Auditoria e Aprovação de Disparos Jarvis (Portal Magalu - Dia 21) */}
+        <Dialog open={showAuditoriaModal} onOpenChange={setShowAuditoriaModal}>
+          <DialogContent className="max-w-3xl bg-white rounded-[32px] border-none p-6 sm:p-8 max-h-[90vh] flex flex-col">
+            <DialogHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-indigo-500/20">
+                  <Bot className="h-6 w-6" />
+                </div>
+                <div>
+                  <DialogTitle className="text-xl sm:text-2xl font-black text-slate-900">
+                    {`Auditoria Portal Magalu • Inadimplência do Mês Vigente (${magaluPortalWorker.getMesVigenteInfo().rotuloMesAno})`}
+                  </DialogTitle>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {`Regra: Vencimento dia 20 (ou próximo dia útil: ${magaluPortalWorker.getMesVigenteInfo().vencimentoEfetivo}). Raspagem oficial a partir de ${magaluPortalWorker.getMesVigenteInfo().dataInicioRaspagem}.`}
+                  </p>
+                </div>
               </div>
-            ) : (
-              avisosPendentes.map((aviso, idx) => (
-                <div key={aviso.id} className="p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-3 hover:border-indigo-300 transition-all">
-                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-black text-slate-900 text-sm uppercase">{aviso.nome}</span>
-                        <span className="bg-red-100 text-red-700 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
-                          {`Parcela ${magaluPortalWorker.getMesVigenteInfo().rotuloMesAno} (Venc: ${magaluPortalWorker.getMesVigenteInfo().vencimentoEfetivo})`}
+            </DialogHeader>
+
+            <div className="flex-1 overflow-y-auto pr-1 space-y-4 my-4 custom-scrollbar">
+              {avisosPendentes.length === 0 ? (
+                <div className="p-12 text-center rounded-2xl bg-slate-50 border border-slate-100">
+                  <CheckCircle2 className="h-12 w-12 text-emerald-500 mx-auto mb-3" />
+                  <p className="text-base font-black text-slate-900">Nenhuma cota inadimplente detectada!</p>
+                  <p className="text-xs text-slate-500 mt-1">Todas as cotas auditadas no Portal Magalu constam com parcelas regularizadas.</p>
+                  <Button
+                    onClick={handleExecutarAuditoriaMagalu}
+                    disabled={auditandoMagalu}
+                    className="mt-4 bg-slate-900 text-white rounded-xl text-xs font-bold"
+                  >
+                    <RefreshCw className={cn("mr-2 h-4 w-4", auditandoMagalu ? "animate-spin" : "")} />
+                    Reexecutar Auditoria
+                  </Button>
+                </div>
+              ) : (
+                avisosPendentes.map((aviso, idx) => (
+                  <div key={aviso.id} className="p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-3 hover:border-indigo-300 transition-all">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-black text-slate-900 text-sm uppercase">{aviso.nome}</span>
+                          <span className="bg-red-100 text-red-700 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
+                            {`Parcela ${magaluPortalWorker.getMesVigenteInfo().rotuloMesAno} (Venc: ${magaluPortalWorker.getMesVigenteInfo().vencimentoEfetivo})`}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-500 font-bold">
+                          <span>G: {aviso.grupo}</span>
+                          <span>•</span>
+                          <span>C: {aviso.cota}</span>
+                          <span>•</span>
+                          <span className="text-red-600 font-black">Vencimento: {aviso.vencimento}</span>
+                          <span>•</span>
+                          <span className="text-slate-900 font-black">{formatCurrency(aviso.valor_parcela)}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <Button
+                          size="sm"
+                          onClick={() => handleAprovarAvisoIndividual(aviso.id, "whatsapp")}
+                          className="flex-1 sm:flex-none bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5"
+                        >
+                          <WhatsAppIcon className="h-3.5 w-3.5" />
+                          WhatsApp
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={() => handleAprovarAvisoIndividual(aviso.id, "telegram")}
+                          className="flex-1 sm:flex-none bg-sky-500 hover:bg-sky-600 text-white rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm"
+                        >
+                          <Send className="h-3.5 w-3.5" />
+                          Telegram
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleAprovarAvisoIndividual(aviso.id, "email")}
+                          className="flex-1 sm:flex-none border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5"
+                        >
+                          <Mail className="h-3.5 w-3.5" />
+                          E-mail
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Linha Digitável Oficial Portal Magalu */}
+                    <div className="p-3 bg-white rounded-xl border border-slate-200/90 shadow-sm space-y-1.5">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                        <div className="flex items-center gap-2">
+                          <Label className="text-[10px] font-black uppercase tracking-wider text-slate-700">
+                            Linha Digitável Oficial (Portal Magalu):
+                          </Label>
+                          {aviso.linha_digitavel && aviso.linha_digitavel.length >= 20 ? (
+                            <span className="bg-emerald-100 text-emerald-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1">
+                              ✔ Código Real Magalu
+                            </span>
+                          ) : (
+                            <span className="bg-amber-100 text-amber-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1">
+                              ⚠ Pendente de Emissão (Atendimento &gt; Emissão de Cobrança)
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[10px] text-slate-400 font-bold">
+                          Atendimento &gt; Posição do Consorciado &gt; Emissão de Cobrança &gt; Gerar Cód. de barras
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-500 font-bold">
-                        <span>G: {aviso.grupo}</span>
-                        <span>•</span>
-                        <span>C: {aviso.cota}</span>
-                        <span>•</span>
-                        <span className="text-red-600 font-black">Vencimento: {aviso.vencimento}</span>
-                        <span>•</span>
-                        <span className="text-slate-900 font-black">{formatCurrency(aviso.valor_parcela)}</span>
-                      </div>
-                    </div>
 
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
-                      <Button
-                        size="sm"
-                        onClick={() => handleAprovarAvisoIndividual(aviso.id, "whatsapp")}
-                        className="flex-1 sm:flex-none bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5"
-                      >
-                        <WhatsAppIcon className="h-3.5 w-3.5" />
-                        WhatsApp
-                      </Button>
-                      <Button
-                        size="sm"
-                        onClick={() => handleAprovarAvisoIndividual(aviso.id, "telegram")}
-                        className="flex-1 sm:flex-none bg-sky-500 hover:bg-sky-600 text-white rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm"
-                      >
-                        <Send className="h-3.5 w-3.5" />
-                        Telegram
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleAprovarAvisoIndividual(aviso.id, "email")}
-                        className="flex-1 sm:flex-none border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5"
-                      >
-                        <Mail className="h-3.5 w-3.5" />
-                        E-mail
-                      </Button>
-                    </div>
-                  </div>
-
-                  {/* Linha Digitável Oficial Portal Magalu */}
-                  <div className="p-3 bg-white rounded-xl border border-slate-200/90 shadow-sm space-y-1.5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                       <div className="flex items-center gap-2">
-                        <Label className="text-[10px] font-black uppercase tracking-wider text-slate-700">
-                          Linha Digitável Oficial (Portal Magalu):
-                        </Label>
-                        {aviso.linha_digitavel && aviso.linha_digitavel.length >= 20 ? (
-                          <span className="bg-emerald-100 text-emerald-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1">
-                            ✔ Código Real Magalu
-                          </span>
-                        ) : (
-                          <span className="bg-amber-100 text-amber-800 text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1">
-                            ⚠ Pendente de Emissão (Atendimento &gt; Emissão de Cobrança)
-                          </span>
-                        )}
+                        <Input
+                          placeholder="Cole aqui a linha digitável oficial gerada no Portal Magalu"
+                          value={aviso.linha_digitavel || ""}
+                          onChange={(e) => {
+                            const novaLinha = e.target.value.trim();
+                            setAvisosPendentes(prev => prev.map(a => {
+                              if (a.id !== aviso.id) return a;
+                              const novaMsg = magaluPortalWorker.gerarAvisoHumanizado({
+                                nome: a.nome,
+                                cota: a.cota,
+                                grupo: a.grupo,
+                                valorParcela: a.valor_parcela,
+                                linhaDigitavel: novaLinha || undefined,
+                                vencimento: a.vencimento
+                              });
+                              return {
+                                ...a,
+                                linha_digitavel: novaLinha,
+                                mensagem_whatsapp: novaMsg
+                              };
+                            }));
+                          }}
+                          className="h-9 text-xs font-mono bg-slate-50 border-slate-200 focus:bg-white"
+                        />
                       </div>
-                      <span className="text-[10px] text-slate-400 font-bold">
-                        Atendimento &gt; Posição do Consorciado &gt; Emissão de Cobrança &gt; Gerar Cód. de barras
-                      </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <Input
-                        placeholder="Cole aqui a linha digitável oficial gerada no Portal Magalu"
-                        value={aviso.linha_digitavel || ""}
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                        Mensagem Humanizada Pronta (Solução &amp; Linha Digitável 2ª Via):
+                      </Label>
+                      <Textarea
+                        rows={4}
+                        value={aviso.mensagem_whatsapp}
                         onChange={(e) => {
-                          const novaLinha = e.target.value.trim();
-                          setAvisosPendentes(prev => prev.map(a => {
-                            if (a.id !== aviso.id) return a;
-                            const novaMsg = magaluPortalWorker.gerarAvisoHumanizado({
-                              nome: a.nome,
-                              cota: a.cota,
-                              grupo: a.grupo,
-                              valorParcela: a.valor_parcela,
-                              linhaDigitavel: novaLinha || undefined,
-                              vencimento: a.vencimento
-                            });
-                            return {
-                              ...a,
-                              linha_digitavel: novaLinha,
-                              mensagem_whatsapp: novaMsg
-                            };
-                          }));
+                          const val = e.target.value;
+                          setAvisosPendentes(prev => prev.map(a => a.id === aviso.id ? { ...a, mensagem_whatsapp: val } : a));
                         }}
-                        className="h-9 text-xs font-mono bg-slate-50 border-slate-200 focus:bg-white"
+                        className="bg-white border-slate-200 rounded-xl text-xs font-mono"
                       />
                     </div>
                   </div>
-
-                  <div className="space-y-1">
-                    <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                      Mensagem Humanizada Pronta (Solução &amp; Linha Digitável 2ª Via):
-                    </Label>
-                    <Textarea
-                      rows={4}
-                      value={aviso.mensagem_whatsapp}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setAvisosPendentes(prev => prev.map(a => a.id === aviso.id ? { ...a, mensagem_whatsapp: val } : a));
-                      }}
-                      className="bg-white border-slate-200 rounded-xl text-xs font-mono"
-                    />
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-
-          <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <Button
-              variant="ghost"
-              onClick={handleExecutarAuditoriaMagalu}
-              disabled={auditandoMagalu}
-              className="text-xs text-slate-500 font-bold hover:text-slate-900"
-            >
-              <RefreshCw className={cn("mr-2 h-4 w-4", auditandoMagalu ? "animate-spin" : "")} />
-              {auditandoMagalu ? "Auditando..." : "Atualizar Consulta no Portal"}
-            </Button>
-
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <Button
-                variant="ghost"
-                onClick={() => setShowAuditoriaModal(false)}
-                className="rounded-xl font-black uppercase text-[10px] tracking-widest text-slate-400"
-              >
-                Fechar
-              </Button>
-
-              {avisosPendentes.length > 0 && (
-                <Button
-                  onClick={handleAprovarTodosAvisos}
-                  disabled={disparando}
-                  className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-xl font-black uppercase text-[10px] tracking-widest shadow-lg shadow-emerald-500/20 flex items-center gap-2"
-                >
-                  <WhatsAppIcon className="h-4 w-4" />
-                  {disparando ? "Disparando..." : `Confirmar & Disparar Todos (${avisosPendentes.length})`}
-                </Button>
+                ))
               )}
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+
+            <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <Button
+                variant="ghost"
+                onClick={handleExecutarAuditoriaMagalu}
+                disabled={auditandoMagalu}
+                className="text-xs text-slate-500 font-bold hover:text-slate-900"
+              >
+                <RefreshCw className={cn("mr-2 h-4 w-4", auditandoMagalu ? "animate-spin" : "")} />
+                {auditandoMagalu ? "Auditando..." : "Atualizar Consulta no Portal"}
+              </Button>
+
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <Button
+                  variant="ghost"
+                  onClick={() => setShowAuditoriaModal(false)}
+                  className="rounded-xl font-black uppercase text-[10px] tracking-widest text-slate-400"
+                >
+                  Fechar
+                </Button>
+
+                {avisosPendentes.length > 0 && (
+                  <Button
+                    onClick={handleAprovarTodosAvisos}
+                    disabled={disparando}
+                    className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-xl font-black uppercase text-[10px] tracking-widest shadow-lg shadow-emerald-500/20 flex items-center gap-2"
+                  >
+                    <WhatsAppIcon className="h-4 w-4" />
+                    {disparando ? "Disparando..." : `Confirmar & Disparar Todos (${avisosPendentes.length})`}
+                  </Button>
+                )}
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Vertical Scroll Controls - Facilitated Methodology (Desktop Only) */}
