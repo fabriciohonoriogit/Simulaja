@@ -103,7 +103,7 @@ export const OFERTAS_MAGALU: OfertaConquista[] = [
 ];
 
 export function VitrineOfertasMagalu() {
-  getActiveCampaignTheme();
+  const theme = getActiveCampaignTheme();
 
   const handleSelectOffer = (oferta: OfertaConquista) => {
     const simCategory =
