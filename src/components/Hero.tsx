@@ -73,7 +73,7 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
               target="_blank"
               rel="noopener noreferrer"
               className={`flex items-center gap-1.5 transition-colors ${
-                isFestive ? "hover:text-amber-300" : "hover:text-[#0050DC]"
+                isFestive ? "hover:text-rose-200" : "hover:text-[#0050DC]"
               }`}
               title="Fiscalizado pelo Banco Central do Brasil"
             >
@@ -84,20 +84,22 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
               />
               <span>Fiscalizado Bacen</span>
             </a>
-            <span className={isFestive ? "text-amber-300/40" : "text-slate-400"}>•</span>
+            <span className={isFestive ? "text-rose-300/40" : "text-slate-400"}>•</span>
             <a
               href="https://www.abac.org.br"
               target="_blank"
               rel="noopener noreferrer"
               className={`flex items-center gap-1.5 transition-colors ${
-                isFestive ? "hover:text-amber-300" : "hover:text-[#0050DC]"
+                isFestive ? "hover:text-rose-200" : "hover:text-[#0050DC]"
               }`}
               title="Filiado à ABAC"
             >
               <img
                 src="/logo-abac.svg"
                 alt="ABAC"
-                className="h-4 w-auto object-contain bg-white rounded px-1 py-0.5"
+                className={`h-4 w-auto object-contain rounded px-1.5 py-0.5 ${
+                  isFestive ? "bg-[#071D18] border border-white/25" : "bg-[#0F172A]"
+                }`}
               />
               <span>Filiado ABAC</span>
             </a>
@@ -113,14 +115,14 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
               <div
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 shadow-sm ${
                   isFestive
-                    ? "bg-amber-400 text-slate-950 border border-amber-300"
+                    ? "bg-[#991B1B] text-white border border-rose-300/40"
                     : "bg-blue-50 border border-blue-300 text-[#0050DC]"
                 }`}
               >
                 {isFestive ? (
-                  <Gift className="w-3.5 h-3.5 text-slate-950 shrink-0" />
+                  <Gift className="w-3.5 h-3.5 text-rose-100 shrink-0" />
                 ) : (
-                  <Sparkles className="w-3.5 h-3.5 text-[#0050DC] shrink-0" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#0050DC] shrink-0" />
                 )}
                 <span>{theme.badgeText}</span>
               </div>
@@ -134,17 +136,17 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
                 {isNatal ? (
                   <>
                     <span className="block">Transforme seu 13º</span>
-                    <span className="text-amber-300 relative inline-block mt-1">
+                    <span className="text-rose-200 relative inline-block mt-1">
                       em Patrimônio Real
-                      <span className="absolute bottom-0 left-0 w-full h-[3px] bg-amber-400 rounded-full" />
+                      <span className="absolute bottom-0 left-0 w-full h-[3px] bg-[#B91C1C] rounded-full" />
                     </span>
                   </>
                 ) : isVirada ? (
                   <>
                     <span className="block">Comece 2027 na Frente</span>
-                    <span className="text-amber-300 relative inline-block mt-1">
+                    <span className="text-rose-200 relative inline-block mt-1">
                       com Zero Juros
-                      <span className="absolute bottom-0 left-0 w-full h-[3px] bg-amber-400 rounded-full" />
+                      <span className="absolute bottom-0 left-0 w-full h-[3px] bg-[#B91C1C] rounded-full" />
                     </span>
                   </>
                 ) : (
@@ -166,7 +168,7 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
                 {isNatal ? (
                   <>
                     Neste Natal, dê o passo certo para conquistar sua casa, carro, moto ou caminhão{" "}
-                    <strong className="text-amber-300 underline decoration-amber-400 decoration-2 underline-offset-2">
+                    <strong className="text-rose-200 underline decoration-[#B91C1C] decoration-2 underline-offset-2">
                       pagando meia parcela (50/50)
                     </strong>{" "}
                     até a contemplação.
@@ -189,29 +191,29 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
 
                 <div className="sm:col-span-7 flex flex-col justify-between gap-3">
                   <div className="grid grid-cols-1 gap-2">
-                    <div className="p-3 rounded-2xl bg-white border border-amber-300/80 shadow-sm">
+                    <div className="p-3 rounded-2xl bg-white border border-rose-300/60 shadow-sm">
                       <div className="text-xs font-black text-[#0050DC]">Zero Juros Bancários</div>
                       <div className="text-xs text-slate-700 font-medium mt-0.5">
                         Economia real frente ao financiamento tradicional
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-2xl bg-white border border-amber-300/80 shadow-sm">
+                    <div className="p-3 rounded-2xl bg-white border border-rose-300/60 shadow-sm">
                       <div className="text-xs font-black text-slate-900">Meia Parcela (50/50)</div>
                       <div className="text-xs text-slate-700 font-medium mt-0.5">
                         Pague apenas metade da parcela até contemplar
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-2xl bg-amber-400 border border-amber-300 shadow-sm text-slate-950">
+                    <div className="p-3 rounded-2xl bg-[#991B1B] border border-rose-300/40 shadow-sm text-white">
                       <div className="text-xs font-black">13º Salário + Assembleia 23/12</div>
-                      <div className="text-xs text-slate-900 font-semibold mt-0.5">
+                      <div className="text-xs text-rose-100 font-semibold mt-0.5">
                         Comece sem entrada na última assembleia do ano
                       </div>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl p-3.5 bg-white border border-amber-300/80 space-y-2 shadow-sm text-slate-900">
+                  <div className="rounded-2xl p-3.5 bg-white border border-rose-300/60 space-y-2 shadow-sm text-slate-900">
                     <div className="text-[11px] font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
                       <ShieldCheck className="w-4 h-4 text-[#0050DC] shrink-0" />
                       <span>Por que escolher o Consórcio Magalu</span>
@@ -301,31 +303,33 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
                 src="/images/santa-hat-3d.webp"
                 alt=""
                 aria-hidden="true"
-                className="absolute -top-9 -left-5 sm:-top-10 sm:-left-6 w-20 h-20 sm:w-24 sm:h-24 object-contain z-30 pointer-events-none select-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
+                className="absolute -top-7 -left-4 sm:-top-8 sm:-left-5 w-16 h-16 sm:w-20 sm:h-20 -rotate-12 object-contain z-30 pointer-events-none select-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
               />
             )}
             <div
               className={`relative z-10 w-full rounded-3xl overflow-hidden shadow-2xl bg-white text-slate-900 ${
                 isFestive
-                  ? "border-2 border-amber-400 shadow-black/40"
+                  ? "border-2 border-[#991B1B] shadow-black/40"
                   : "border border-blue-200 shadow-blue-100/50"
               }`}
             >
-              {/* Header do Simulador — Sofisticado e sem gorro amador */}
+              {/* Header do Simulador — Gorro encaixado na quina sem sobrepor texto */}
               <div
                 className={`px-5 py-3.5 flex items-center justify-between ${
+                  isNatal ? "pl-12 sm:pl-14" : ""
+                } ${
                   isFestive
-                    ? "bg-[#071D18] border-b-2 border-amber-400"
+                    ? "bg-[#071D18] border-b-2 border-[#991B1B]"
                     : "bg-[#0050DC]"
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
+                  <Gift className="w-4 h-4 text-rose-200 shrink-0" />
                   <span className="text-xs font-black uppercase tracking-wider text-white">
                     {isNatal ? "Simulador Especial de Natal Magalu" : "Simulador Especialista Magalu"}
                   </span>
                 </div>
-                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">
+                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded bg-[#991B1B] text-white font-black border border-rose-300/30">
                   {isNatal ? "Até 25/12" : "Condição Ativa"}
                 </span>
               </div>
@@ -340,7 +344,7 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
         {/* FAIXA DE CREDIBILIDADE INSTITUCIONAL INFERIOR */}
         <div
           className={`mt-8 pt-6 border-t grid grid-cols-2 md:grid-cols-4 gap-4 text-center ${
-            isFestive ? "border-amber-400/20" : "border-slate-200/80"
+            isFestive ? "border-rose-400/20" : "border-slate-200/80"
           }`}
         >
           <div className="flex flex-col items-center justify-center bg-white rounded-2xl py-3 px-3 shadow-xs border border-slate-300 hover:border-[#0050DC] hover:shadow-md transition-all group">
@@ -375,11 +379,13 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
             rel="noopener noreferrer"
             className="flex flex-col items-center justify-center bg-white rounded-2xl py-3 px-3 shadow-xs border border-slate-300 hover:border-[#0050DC] hover:shadow-md transition-all group"
           >
-            <img
-              src="/logo-abac.svg"
-              alt="ABAC"
-              className="h-6 w-auto object-contain mb-1 group-hover:scale-105 transition-transform"
-            />
+            <div className="bg-[#0B2E26] px-3 py-1 rounded-xl mb-1 flex items-center justify-center">
+              <img
+                src="/logo-abac.svg"
+                alt="ABAC"
+                className="h-5 w-auto object-contain group-hover:scale-105 transition-transform"
+              />
+            </div>
             <span className="text-xs text-slate-700 font-semibold">Filiado Oficial ABAC</span>
           </a>
         </div>

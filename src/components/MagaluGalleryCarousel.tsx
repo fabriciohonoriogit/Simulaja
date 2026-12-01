@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Sparkles, ShieldCheck, Maximize2, Play, Pause, CheckCircle2, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Award, ShieldCheck, Maximize2, Play, Pause, CheckCircle2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const BANNERS = [
@@ -94,14 +94,14 @@ export const MagaluGalleryCarousel = () => {
   return (
     <section id="galeria" className="py-20 bg-gradient-to-b from-slate-950 via-[#070D19] to-slate-950 text-white relative overflow-hidden scroll-mt-20">
       {/* Luz de Fundo Encantadora */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-gradient-to-tr from-amber-500/10 via-blue-600/15 to-amber-400/10 blur-[130px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-gradient-to-tr from-[#991B1B]/15 via-blue-600/15 to-rose-400/10 blur-[130px] rounded-full pointer-events-none" />
 
       <div className="container max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Cabeçalho Encantador */}
         <div className="text-center max-w-3xl mx-auto mb-12 space-y-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-widest backdrop-blur-md shadow-lg shadow-amber-500/10">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#991B1B]/25 border border-rose-400/40 text-rose-200 text-xs font-bold uppercase tracking-widest backdrop-blur-md shadow-lg shadow-red-950/20">
+            <Award className="w-3.5 h-3.5 text-rose-200" />
             <span>O ESPECIALISTA EM CONSÓRCIO</span>
           </div>
 

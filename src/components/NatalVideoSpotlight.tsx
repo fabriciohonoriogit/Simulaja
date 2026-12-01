@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Play, Volume2, VolumeX, Sparkles } from "lucide-react";
+import { Play, Volume2, VolumeX, Gift } from "lucide-react";
 
 interface NatalVideoSpotlightProps {
   src?: string;
@@ -58,7 +58,7 @@ export const NatalVideoSpotlight: React.FC<NatalVideoSpotlightProps> = ({
       const vid = videoRef.current;
       if (!vid) return;
       vid.muted = false;
-      vid.play().then(() => setIsPlaying(true)).catch(() => {});
+      vid.play().then(() => setIsPlaying(true)).catch(() => { });
     }, 50);
   };
 
@@ -70,7 +70,7 @@ export const NatalVideoSpotlight: React.FC<NatalVideoSpotlightProps> = ({
     vid.muted = nextMuted;
     setIsMuted(nextMuted);
     if (!isPlaying) {
-      vid.play().then(() => setIsPlaying(true)).catch(() => {});
+      vid.play().then(() => setIsPlaying(true)).catch(() => { });
     }
   };
 
@@ -81,7 +81,7 @@ export const NatalVideoSpotlight: React.FC<NatalVideoSpotlightProps> = ({
       return;
     }
     if (vid.paused) {
-      vid.play().then(() => setIsPlaying(true)).catch(() => {});
+      vid.play().then(() => setIsPlaying(true)).catch(() => { });
     } else {
       vid.pause();
       setIsPlaying(false);
@@ -92,7 +92,7 @@ export const NatalVideoSpotlight: React.FC<NatalVideoSpotlightProps> = ({
     <div
       ref={containerRef}
       onClick={togglePlayPause}
-      className={`relative group cursor-pointer rounded-2xl overflow-hidden border-2 border-amber-400/60 bg-[#050A1B] shadow-[0_0_30px_rgba(255,215,0,0.22)] aspect-[9/16] select-none ${className}`}
+      className={`relative group cursor-pointer rounded-2xl overflow-hidden border-2 border-rose-400/50 bg-[#050A1B] shadow-[0_0_30px_rgba(153,27,27,0.28)] aspect-[9/16] select-none ${className}`}
     >
       {/* Poster instantâneo enquanto o vídeo não inicia */}
       {!shouldLoad ? (
@@ -120,8 +120,8 @@ export const NatalVideoSpotlight: React.FC<NatalVideoSpotlightProps> = ({
 
       {/* Selo superior Natal */}
       <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 z-10 pointer-events-none">
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-red-600 text-slate-950 text-[9px] font-black uppercase tracking-wider shadow-md">
-          <Sparkles className="w-2.5 h-2.5" />
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#991B1B] to-[#B91C1C] text-white text-[9px] font-black uppercase tracking-wider shadow-md border border-rose-300/30">
+          <Gift className="w-2.5 h-2.5" />
           Especial Natal
         </span>
       </div>
@@ -135,22 +135,22 @@ export const NatalVideoSpotlight: React.FC<NatalVideoSpotlightProps> = ({
             handleUserPlay();
           }}
           aria-label="Assistir vídeo de Natal"
-          className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-amber-400/95 hover:bg-amber-300 text-slate-950 flex items-center justify-center shadow-[0_0_25px_rgba(255,215,0,0.65)] transition-transform group-hover:scale-110 z-20"
+          className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-[#991B1B]/95 hover:bg-[#B91C1C] text-white flex items-center justify-center shadow-[0_0_25px_rgba(153,27,27,0.55)] border border-rose-200/40 transition-transform group-hover:scale-110 z-20"
         >
-          <Play className="w-5 h-5 fill-slate-950 ml-0.5" />
+          <Play className="w-5 h-5 fill-white ml-0.5" />
         </button>
       )}
 
       {/* Rodapé com controle de som */}
       <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-20">
-        <span className="text-[10px] font-bold text-amber-100 leading-tight drop-shadow">
+        <span className="text-[10px] font-bold text-rose-100 leading-tight drop-shadow">
           Conquiste em 2027
         </span>
         <button
           type="button"
           onClick={toggleMute}
           aria-label={isMuted ? "Ativar som" : "Silenciar"}
-          className="p-1.5 rounded-full bg-black/65 hover:bg-black/85 border border-amber-400/40 text-amber-300 transition-colors"
+          className="p-1.5 rounded-full bg-black/65 hover:bg-black/85 border border-rose-400/40 text-rose-200 transition-colors"
           title={isMuted ? "Ativar som" : "Silenciar"}
         >
           {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Calculator } from "lucide-react";
 
 /**
  * Sticky header with CTA for the simulator.
@@ -39,7 +39,7 @@ export const StickySimulatorCTA = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="hidden sm:flex w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 items-center justify-center text-[#0086FF]">
-            <Sparkles className="w-4 h-4" />
+            <Calculator className="w-4 h-4" />
           </div>
           <div>
             <p className="text-xs text-[#0086FF] font-black uppercase tracking-wider hidden sm:block">Simulador Inteligente</p>

@@ -380,12 +380,12 @@ export default function Indicacoes() {
         <>
           <div
             aria-hidden="true"
-            className="fixed inset-0 pointer-events-none z-0 bg-cover bg-left-top bg-no-repeat opacity-25"
+            className="fixed inset-0 pointer-events-none z-0 bg-cover bg-center bg-no-repeat opacity-15"
             style={{ backgroundImage: "url('/images/natal-bg-luxury.webp')" }}
           />
           <BlueParticlesBackground variant="dark" />
-          <div className="hidden sm:block fixed top-6 right-8 pointer-events-none opacity-20 z-0">
-            <SantaSleighSilhouette className="w-60 h-16 text-amber-300" />
+          <div className="hidden sm:block fixed top-6 right-8 pointer-events-none opacity-25 z-0">
+            <SantaSleighSilhouette className="w-60 h-16 text-rose-200" />
           </div>
         </>
       ) : (
@@ -402,25 +402,25 @@ export default function Indicacoes() {
         {/* Logo Section */}
         <div className="relative flex flex-col items-center mb-6 animate-breathe w-full">
           <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
-            <div className={`absolute inset-0 blur-2xl rounded-full scale-150 ${isFestive ? "bg-amber-400/20" : "bg-blue-500/20"}`} />
-            <div className={`absolute w-[220%] h-[70%] border rounded-[100%] animate-orbit-1 ${isFestive ? "border-amber-300/45" : "border-blue-400/40"}`} />
+            <div className={`absolute inset-0 blur-2xl rounded-full scale-150 ${isFestive ? "bg-[#991B1B]/25" : "bg-blue-500/20"}`} />
+            <div className={`absolute w-[220%] h-[70%] border rounded-[100%] animate-orbit-1 ${isFestive ? "border-rose-300/45" : "border-blue-400/40"}`} />
             <div className={`absolute w-[220%] h-[70%] border rounded-[100%] animate-orbit-2 ${isFestive ? "border-white/30" : "border-green-400/30"}`} />
-            <div className={`absolute w-[220%] h-[70%] border rounded-[100%] animate-orbit-3 ${isFestive ? "border-amber-200/25" : "border-blue-400/20"}`} />
-            <img src="/icon-512.webp?v=natal2026" alt="Logo Contemplar" className="h-14 sm:h-16 w-auto object-contain drop-shadow-[0_4px_18px_rgba(251,191,36,0.35)] relative z-10" />
+            <div className={`absolute w-[220%] h-[70%] border rounded-[100%] animate-orbit-3 ${isFestive ? "border-rose-200/25" : "border-blue-400/20"}`} />
+            <img src="/icon-512.webp?v=natal2026" alt="Logo Contemplar" className="h-14 sm:h-16 w-auto object-contain drop-shadow-[0_4px_18px_rgba(153,27,27,0.35)] relative z-10" />
           </div>
 
           <div className="flex flex-col items-center leading-tight mt-6 relative z-10">
             <span className="text-lg sm:text-xl font-black tracking-widest text-white uppercase drop-shadow-lg">CONTEMPLAR</span>
-            <span className={`text-xs sm:text-sm font-bold tracking-[0.35em] -mt-0.5 ml-1 drop-shadow-md ${isFestive ? "text-amber-300" : "text-[#84CC16]"}`}>ÁREA DO PARCEIRO</span>
+            <span className={`text-xs sm:text-sm font-bold tracking-[0.35em] -mt-0.5 ml-1 drop-shadow-md ${isFestive ? "text-rose-200" : "text-[#84CC16]"}`}>ÁREA DO PARCEIRO</span>
             {isBF && (
               <span className="text-[10px] sm:text-xs font-black tracking-widest text-cyan-300 uppercase mt-2 px-3 py-1 rounded-full bg-cyan-950/80 border border-cyan-400/50 shadow-[0_0_15px_rgba(0,229,255,0.3)] animate-pulse">
-                ✨ {campaignTheme.badgeText.toUpperCase()}
+                {campaignTheme.badgeText.toUpperCase()}
               </span>
             )}
           </div>
 
           <p className="text-slate-100 text-[12px] sm:text-[13px] mt-3 font-medium text-center leading-relaxed max-w-[300px] relative z-10 drop-shadow-md">
-            Simule para seus <span className={`font-bold ${isFestive ? "text-amber-300" : "text-[#84CC16]"}`}>Clientes</span>
+            Simule para seus <span className={`font-bold ${isFestive ? "text-rose-200" : "text-[#84CC16]"}`}>Clientes</span>
           </p>
         </div>
 
@@ -431,7 +431,7 @@ export default function Indicacoes() {
         ) : null}
 
         {/* Card Principal */}
-        <div className={`w-full bg-white rounded-[24px] p-6 sm:p-8 relative z-10 ${isFestive ? "border-2 border-amber-400/80 shadow-[0_0_40px_rgba(0,0,0,0.45)]" : "border-2 border-cyan-400/50 shadow-[0_0_40px_rgba(0,134,255,0.25)]"}`}>
+        <div className={`w-full bg-white rounded-[24px] p-6 sm:p-8 relative z-10 ${isFestive ? "border-2 border-[#991B1B]/80 shadow-[0_0_40px_rgba(0,0,0,0.45)]" : "border-2 border-cyan-400/50 shadow-[0_0_40px_rgba(0,134,255,0.25)]"}`}>
 
           {/* Partner identification */}
           <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-6">
@@ -467,8 +467,28 @@ export default function Indicacoes() {
 
           {/* Simulator */}
           <div className="text-center mb-5">
-            <h2 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Crédito Desejado</h2>
-            <p className="text-3xl sm:text-4xl font-black text-[#0f2044]">{fmt(g.credito)}</p>
+            <h2 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Crédito Desejado • Toque ou arraste</h2>
+            <div className="flex items-center justify-center gap-3 mt-1">
+              <button
+                type="button"
+                onClick={() => setIdx((prev) => Math.max(0, prev - 1))}
+                disabled={idx <= 0}
+                aria-label="Diminuir crédito"
+                className="w-9 h-9 rounded-full border border-slate-200 bg-slate-50 hover:bg-[#991B1B] hover:text-white hover:border-[#991B1B] disabled:opacity-35 text-slate-700 font-black text-lg flex items-center justify-center transition-all active:scale-90 shadow-xs"
+              >
+                −
+              </button>
+              <p className="text-3xl sm:text-4xl font-black text-[#0f2044] min-w-[200px]">{fmt(g.credito)}</p>
+              <button
+                type="button"
+                onClick={() => setIdx((prev) => Math.min(lista.length - 1, prev + 1))}
+                disabled={idx >= lista.length - 1}
+                aria-label="Aumentar crédito"
+                className="w-9 h-9 rounded-full border border-slate-200 bg-slate-50 hover:bg-[#991B1B] hover:text-white hover:border-[#991B1B] disabled:opacity-35 text-slate-700 font-black text-lg flex items-center justify-center transition-all active:scale-90 shadow-xs"
+              >
+                +
+              </button>
+            </div>
           </div>
 
           <input

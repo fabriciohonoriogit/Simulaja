@@ -98,7 +98,7 @@ const Index = () => {
       {isFestiveCampaign && (
         <div
           aria-hidden="true"
-          className="fixed inset-0 pointer-events-none z-0 bg-cover bg-left-top bg-no-repeat opacity-25"
+          className="fixed inset-0 pointer-events-none z-0 bg-cover bg-center bg-no-repeat opacity-15"
           style={{ backgroundImage: "url('/images/natal-bg-luxury.webp')" }}
         />
       )}

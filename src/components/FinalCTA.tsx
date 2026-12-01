@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Gift } from "lucide-react";
 
 const FinalCTA = () => {
   const scrollToSimulator = () => {
@@ -13,15 +13,15 @@ const FinalCTA = () => {
   return (
     <section className="py-28 bg-[#0F172A] text-white relative overflow-hidden border-t border-slate-800/80">
       {/* Decorative Glow Elements */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+      <div className="absolute top-0 right-0 w-96 h-96 bg-[#991B1B]/15 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
 
       <div className="container max-w-4xl mx-auto px-4 text-center relative z-10 space-y-8">
         
         {/* Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 backdrop-blur-md">
-          <Sparkles className="w-4 h-4 text-amber-400" />
-          <span className="text-xs font-bold uppercase tracking-widest text-amber-300">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#991B1B]/25 border border-rose-400/40 backdrop-blur-md">
+          <Gift className="w-4 h-4 text-rose-200" />
+          <span className="text-xs font-bold uppercase tracking-widest text-rose-200">
             Sua Conquista Começa Agora
           </span>
         </div>

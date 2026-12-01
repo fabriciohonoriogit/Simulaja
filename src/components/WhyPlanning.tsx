@@ -1,4 +1,4 @@
-import { CheckCircle2, TrendingUp, ShieldCheck, UserCheck, Clock, Eye, Sparkles, ArrowRight } from "lucide-react";
+import { CheckCircle2, TrendingUp, ShieldCheck, UserCheck, Clock, Eye, Award, ArrowRight } from "lucide-react";
 
 const benefits = [
   {
@@ -47,8 +47,8 @@ const WhyPlanning = () => {
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-[#B8860B] text-xs font-bold uppercase tracking-widest">
-            <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200/80 text-[#991B1B] text-xs font-bold uppercase tracking-widest">
+            <Award className="w-3.5 h-3.5 text-[#991B1B]" />
             Vantagens Exclusivas
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#0F172A]">

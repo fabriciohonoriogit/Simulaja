@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { X, Send, Sparkles, Phone, MessageSquare, HelpCircle } from "lucide-react";
+import { X, Send, MessageCircle, Phone, MessageSquare, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import JarvisAvatar from "./JarvisAvatar";
 import { supabase } from "@/integrations/supabase/client";
@@ -332,8 +332,8 @@ const AIChatbot = () => {
       {!isOpen && (
         <div className="fixed bottom-6 right-6 z-50 group flex flex-col items-end gap-2">
           {/* Tooltip Badge */}
-          <div className="px-3 py-1 bg-slate-900/90 text-slate-200 text-[11px] font-medium rounded-lg shadow-xl border border-slate-700/60 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none flex items-center gap-1.5">
-            <Sparkles className="w-3 h-3 text-cyan-400" />
+          <div className="px-3 py-1 bg-slate-900/95 text-slate-100 text-[11px] font-semibold rounded-lg shadow-xl border border-slate-700/70 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>
               {isIndicacoes ? "Ajuda ao Parceiro" : "Consultoria de Consórcio"}
             </span>
@@ -341,16 +341,19 @@ const AIChatbot = () => {
 
           <button
             onClick={handleOpen}
-            className="flex items-center gap-2.5 bg-slate-950/90 hover:bg-slate-900 text-white pl-1.5 pr-4 py-1.5 rounded-full shadow-lg hover:shadow-cyan-500/10 border border-slate-700/80 hover:border-cyan-500/50 transition-all duration-200 backdrop-blur-md"
-            aria-label="Falar com o Jarvis"
+            className="flex items-center gap-2.5 bg-[#071D18]/95 hover:bg-[#0B2E26] text-white pl-2.5 pr-4 py-2 rounded-full shadow-lg hover:shadow-emerald-500/20 border border-rose-400/50 hover:border-rose-300 transition-all duration-200 hover:scale-105 active:scale-95 backdrop-blur-md"
+            aria-label="Tirar dúvidas sobre consórcio"
           >
-            <JarvisAvatar className="w-8 h-8" />
+            <div className="relative w-8 h-8 rounded-full bg-[#991B1B] flex items-center justify-center shrink-0 shadow-sm">
+              <MessageCircle className="w-4 h-4 text-white" />
+              <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 border-2 border-[#071D18]" />
+            </div>
             <div className="flex flex-col text-left">
-              <span className="font-semibold text-xs tracking-tight text-slate-100 flex items-center gap-1">
-                Falar com Jarvis <Sparkles className="w-3 h-3 text-cyan-400" />
+              <span className="font-bold text-xs tracking-tight text-white flex items-center gap-1.5">
+                {isIndicacoes ? "Tirar Dúvida Rápida" : "Simular com Especialista"}
               </span>
-              <span className="text-[9px] text-slate-400 font-medium">
-                {isIndicacoes ? "Dúvidas Rápidas" : "Assistente IA"}
+              <span className="text-[10px] text-rose-200 font-medium">
+                Online agora • Toque aqui
               </span>
             </div>
           </button>

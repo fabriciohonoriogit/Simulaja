@@ -42,7 +42,7 @@ const HowItWorks = () => {
   return (
     <section
       className={`py-14 sm:py-20 relative overflow-hidden border-b ${
-        isFestive ? "bg-[#0B2E26] border-amber-400/20 text-white" : "bg-[#FAF9F5] border-slate-200/80 text-slate-900"
+        isFestive ? "bg-transparent border-rose-400/20 text-white" : "bg-[#FAF9F5] border-slate-200/80 text-slate-900"
       }`}
       id="como-funciona"
     >
@@ -50,14 +50,14 @@ const HowItWorks = () => {
         
         {/* Header da Seção */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-amber-300 text-[#0050DC] text-xs font-bold uppercase tracking-widest shadow-sm">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-rose-300 text-[#0050DC] text-xs font-bold uppercase tracking-widest shadow-sm">
             <ShieldCheck className="w-4 h-4 text-[#0050DC]" />
             <span>Metodologia Consultiva & Transparente</span>
           </div>
 
           <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight ${isFestive ? "text-white" : "text-slate-900"}`}>
             Como Funciona o{" "}
-            <span className={isFestive ? "text-amber-300" : "text-[#0086FF]"}>
+            <span className={isFestive ? "text-rose-200 underline decoration-[#B91C1C] decoration-2 underline-offset-4" : "text-[#0086FF]"}>
               Planejamento Estratégico
             </span>
           </h2>
@@ -72,7 +72,7 @@ const HowItWorks = () => {
           {steps.map((step, idx) => (
             <div
               key={idx}
-              className="group relative bg-white rounded-3xl p-7 border border-amber-300/60 hover:border-[#0050DC] shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between"
+              className="group relative bg-white rounded-3xl p-7 border border-rose-300/60 hover:border-[#0050DC] shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between"
             >
               <div>
                 {/* Step Top Bar */}

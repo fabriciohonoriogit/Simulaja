@@ -133,21 +133,21 @@ export function VitrineOfertasMagalu() {
   return (
     <section
       className={`py-12 sm:py-16 relative overflow-hidden border-b ${
-        isFestive ? "bg-[#0B2E26] border-amber-400/20 text-white" : "bg-[#FAF9F5] border-slate-200/80 text-slate-900"
+        isFestive ? "bg-transparent border-rose-400/20 text-white" : "bg-[#FAF9F5] border-slate-200/80 text-slate-900"
       }`}
     >
       <div className="container max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* HEADER DA VITRINE COM APELO DE DESEJO */}
         <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-amber-300 text-slate-900 text-xs font-bold uppercase tracking-widest shadow-sm">
-            <Flame className="w-4 h-4 text-amber-600" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-rose-300 text-slate-900 text-xs font-bold uppercase tracking-widest shadow-sm">
+            <Flame className="w-4 h-4 text-[#991B1B]" />
             <span>Cardápio de Oportunidades Magalu</span>
           </div>
 
           <h2 className={`text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight ${isFestive ? "text-white" : "text-slate-900"}`}>
             Escolha o que você vai conquistar hoje{" "}
-            <span className={isFestive ? "text-amber-300" : "text-[#0086FF]"}>
+            <span className={isFestive ? "text-rose-200 underline decoration-[#B91C1C] decoration-2 underline-offset-4" : "text-[#0086FF]"}>
               com parcelas que cabem no bolso
             </span>
           </h2>
