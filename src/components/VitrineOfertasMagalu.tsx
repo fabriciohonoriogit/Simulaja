@@ -1,7 +1,8 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Flame, ArrowRight, Zap, Info } from "lucide-react";
+import { ArrowRight, Info, Gift } from "lucide-react";
 import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
+import { GRUPOS } from "@/constants/simulador";
 import brightHouse from "@/assets/bright/bright-house.webp";
 import brightCar from "@/assets/bright/bright-car.webp";
 import brightMansion from "@/assets/bright/bright-mansion.webp";
@@ -24,6 +25,34 @@ export interface OfertaConquista {
   prazo: string;
 }
 
+const fmtCurrency = (val: number) =>
+  val.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function getSimOffer(simCategory: "imovel" | "veiculo" | "pesados", targetCredit: number) {
+  const list = GRUPOS[simCategory] || [];
+  const item =
+    list.find((g) => !g.isPlanoGold && g.credito === targetCredit) ||
+    list.find((g) => g.credito === targetCredit) ||
+    list[0];
+
+  const credito = item?.credito ?? targetCredit;
+  const parcela = item?.r50 ?? 0;
+  const prazo = item?.prazo ?? 0;
+
+  return {
+    creditoValor: credito,
+    creditoFormatado: `R$ ${fmtCurrency(credito)}`,
+    parcelaAPartir: `R$ ${fmtCurrency(parcela)}/mês`,
+    prazo: `${prazo} meses`,
+  };
+}
+
+const imovel150 = getSimOffer("imovel", 150000);
+const carro100 = getSimOffer("veiculo", 100000);
+const imovel300 = getSimOffer("imovel", 300000);
+const pesados300 = getSimOffer("pesados", 300000);
+const moto30 = getSimOffer("veiculo", 30000);
+
 export const OFERTAS_MAGALU: OfertaConquista[] = [
   {
     id: "oferta_imovel_150k",
@@ -32,13 +61,10 @@ export const OFERTAS_MAGALU: OfertaConquista[] = [
     titulo: "Casa Própria & Terreno",
     subtitulo: "Saia do aluguel ou construa a casa da família com escritura própria",
     imagem: brightHouse,
-    creditoFormatado: "R$ 150.000,00",
-    creditoValor: 150000,
-    parcelaAPartir: "R$ 508,25/mês",
+    ...imovel150,
     comparativoFinanciamento: "Financiamento cobraria ~R$ 1.850/mês",
-    tagDestaque: "🔥 A Mais Desejada",
-    tagCor: "bg-amber-500 text-slate-950",
-    prazo: "220 meses",
+    tagDestaque: "A Mais Desejada",
+    tagCor: "bg-[#991B1B] text-white",
   },
   {
     id: "oferta_carro_100k",
@@ -47,13 +73,10 @@ export const OFERTAS_MAGALU: OfertaConquista[] = [
     titulo: "SUV Zero KM ou Sedan",
     subtitulo: "Cheiro de carro novo na garagem com poder de compra à vista na loja",
     imagem: brightCar,
-    creditoFormatado: "R$ 100.000,00",
-    creditoValor: 100000,
-    parcelaAPartir: "R$ 680,00/mês",
+    ...carro100,
     comparativoFinanciamento: "Sem pagar R$ 25 mil de entrada",
-    tagDestaque: "⚡ Destaque Black",
-    tagCor: "bg-cyan-400 text-slate-950",
-    prazo: "100 meses",
+    tagDestaque: "Destaque Especial",
+    tagCor: "bg-[#0F172A] text-white",
   },
   {
     id: "oferta_imovel_300k",
@@ -62,43 +85,34 @@ export const OFERTAS_MAGALU: OfertaConquista[] = [
     titulo: "Sobrado Moderno & Alto Padrão",
     subtitulo: "Espaço gourmet, suíte e segurança que a sua família merece",
     imagem: brightMansion,
-    creditoFormatado: "R$ 300.000,00",
-    creditoValor: 300000,
-    parcelaAPartir: "R$ 1.239,00/mês",
+    ...imovel300,
     comparativoFinanciamento: "Menos que o aluguel de um apto comum",
-    tagDestaque: "💎 Alto Padrão",
-    tagCor: "bg-purple-400 text-slate-950",
-    prazo: "200 meses",
+    tagDestaque: "Alto Padrão",
+    tagCor: "bg-[#0050DC] text-white",
   },
   {
-    id: "oferta_caminhonete_400k",
+    id: "oferta_caminhonete_300k",
     categoria: "caminhão",
     categoriaLabel: "Pesados",
     titulo: "Caminhonete 4x4 ou Caminhão",
     subtitulo: "Expansão de frotas e ativos comerciais que geram renda no primeiro mês",
     imagem: brightPickup,
-    creditoFormatado: "R$ 400.000,00",
-    creditoValor: 400000,
-    parcelaAPartir: "R$ 1.950,00/mês",
+    ...pesados300,
     comparativoFinanciamento: "O próprio trabalho do veículo paga a cota",
-    tagDestaque: "🚛 Rentabilidade Pura",
-    tagCor: "bg-emerald-400 text-slate-950",
-    prazo: "120 meses",
+    tagDestaque: "Rentabilidade Pura",
+    tagCor: "bg-[#065F46] text-white",
   },
   {
-    id: "oferta_moto_35k",
+    id: "oferta_moto_30k",
     categoria: "moto",
     categoriaLabel: "Motos",
     titulo: "Moto Alta Cilindrada 0km",
     subtitulo: "Liberdade nos finais de semana e agilidade no dia a dia",
     imagem: brightMoto,
-    creditoFormatado: "R$ 35.000,00",
-    creditoValor: 35000,
-    parcelaAPartir: "R$ 295,00/mês",
+    ...moto30,
     comparativoFinanciamento: "Menos de R$ 10 ao dia",
-    tagDestaque: "⭐ Liberdade Total",
-    tagCor: "bg-pink-400 text-slate-950",
-    prazo: "70 meses",
+    tagDestaque: "Liberdade Total",
+    tagCor: "bg-[#991B1B] text-white",
   },
 ];
 
@@ -132,9 +146,8 @@ export function VitrineOfertasMagalu() {
 
   return (
     <section
-      className={`py-12 sm:py-16 relative overflow-hidden border-b ${
-        isFestive ? "bg-transparent border-rose-400/20 text-white" : "bg-[#FAF9F5] border-slate-200/80 text-slate-900"
-      }`}
+      className={`py-12 sm:py-16 relative overflow-hidden border-b ${isFestive ? "bg-transparent border-rose-400/20 text-white" : "bg-[#FAF9F5] border-slate-200/80 text-slate-900"
+        }`}
     >
       <div className="container max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 

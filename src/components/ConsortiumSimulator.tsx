@@ -32,6 +32,7 @@ import { ResultadosSimulacao } from "./ResultadosSimulacao";
 import { SimulacaoData } from "@/schemas/simulacao";
 import { BannerGenerator } from "@/components/BannerGenerator";
 import { BlackFridayBanner } from "@/components/BlackFridayBanner";
+import { NatalCampaignBanner } from "@/components/NatalCampaignBanner";
 import { isBlackFridayActive } from "@/utils/blackFridayTheme";
 import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 import { generatePromoCardPDF } from "@/lib/promoCardPdfGenerator";
@@ -296,6 +297,8 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
   const [searchParams] = useSearchParams();
   const isBF = isBlackFridayActive();
   const campaignTheme = getActiveCampaignTheme();
+  const isFestive = campaignTheme.id === "natal" || campaignTheme.id === "virada";
+  const isNatal = campaignTheme.id === "natal";
 
   const dynamicCategorias = overrideConfig?.categorias || hookCategorias;
   const dynamicGrupos = overrideConfig?.grupos || hookGrupos;
@@ -742,19 +745,19 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
       <style>{sliderThumbStyles}</style>
 
       {/* Background Deep Gradient matching the image */}
-      {!compact && !isInternal && (
+      {!compact && !isInternal && !isFestive && (
         <div className="absolute inset-0 bg-gradient-to-br from-[#021024] via-[#051f3e] to-[#042817] z-0 pointer-events-none" />
       )}
 
-      {/* Background Azul com efeitos de pequenos pontos azuis como no Jarvis */}
-      {!compact && isInternal && (
+      {/* Background Azul apenas fora do tema festivo */}
+      {!compact && isInternal && !isFestive && (
         <div className="absolute inset-0 bg-gradient-to-br from-[#021024] via-[#051f3e] to-[#042817] z-0 pointer-events-none overflow-hidden">
           <BlueParticlesBackground />
         </div>
       )}
       
       {/* Orbs/Particles in the background */}
-      {!isInternal && (
+      {!isInternal && !isFestive && (
         <div className="absolute inset-0 z-0 opacity-20 mix-blend-screen pointer-events-none scale-[1.5] sm:scale-125">
           <JarvisOrb state="idle" />
         </div>
@@ -767,17 +770,17 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
             <div className="relative flex flex-col items-center mb-4 animate-breathe w-full">
               <div className="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
                 {/* Core Glow */}
-                <div className="absolute inset-0 bg-blue-500/20 blur-xl rounded-full scale-125" />
+                <div className={`absolute inset-0 blur-xl rounded-full scale-125 ${isFestive ? "bg-[#991B1B]/25" : "bg-blue-500/20"}`} />
                 
                 {/* CSS Orbit Rings (Atoms) */}
-                <div className="absolute w-[180%] h-[65%] border border-blue-400/35 rounded-[100%] animate-[spin_10s_linear_infinite]" />
-                <div className="absolute w-[180%] h-[65%] border border-emerald-400/25 rounded-[100%] animate-[spin_15s_linear_infinite_reverse]" />
+                <div className={`absolute w-[180%] h-[65%] border rounded-[100%] animate-[spin_10s_linear_infinite] ${isFestive ? "border-rose-300/45" : "border-blue-400/35"}`} />
+                <div className={`absolute w-[180%] h-[65%] border rounded-[100%] animate-[spin_15s_linear_infinite_reverse] ${isFestive ? "border-white/30" : "border-emerald-400/25"}`} />
 
                 {/* Logo Image */}
                 <img 
-                  src="/icon-512.webp" 
+                  src="/icon-512.webp?v=natal2026" 
                   alt="Logo Contemplar" 
-                  className="h-11 sm:h-13 w-auto object-contain drop-shadow-[0_0_15px_rgba(59,130,246,0.3)] relative z-10" 
+                  className={`h-11 sm:h-13 w-auto object-contain relative z-10 ${isFestive ? "drop-shadow-[0_4px_18px_rgba(153,27,27,0.35)]" : "drop-shadow-[0_0_15px_rgba(59,130,246,0.3)]"}`} 
                 />
               </div>
 
@@ -785,8 +788,8 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
                 <span className="text-lg sm:text-xl tracking-widest font-black uppercase drop-shadow-md text-white">
                   CONTEMPLAR
                 </span>
-                <span className={`text-[11px] sm:text-xs tracking-[0.35em] font-bold -mt-0.5 ml-1 ${isInternal ? "text-[#38bdf8] drop-shadow-sm" : "text-[#84CC16] drop-shadow-md"}`}>
-                  SIMULADOR ESPECIALISTA
+                <span className={`text-[11px] sm:text-xs tracking-[0.35em] font-bold -mt-0.5 ml-1 ${isFestive ? "text-rose-200 drop-shadow-md" : (isInternal ? "text-[#38bdf8] drop-shadow-sm" : "text-[#84CC16] drop-shadow-md")}`}>
+                  {isNatal ? "SIMULADOR ESPECIAL DE NATAL" : "SIMULADOR ESPECIALISTA"}
                 </span>
               </div>
             </div>
@@ -796,7 +799,20 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
             <BlackFridayBanner className="w-full mb-6" />
           )}
 
-          <div ref={simulatorRef} className={`w-full bg-[#FAF9F5] rounded-[22px] shadow-lg shadow-blue-500/10 relative z-10 border-2 border-blue-200/80 ${compact ? "p-3 sm:p-5" : "p-5 sm:p-8"}`}>
+          {!isBF && isFestive && !compact && (
+            <NatalCampaignBanner className="w-full mb-6" />
+          )}
+
+          <div className="w-full relative">
+            {isNatal && !compact && (
+              <img
+                src="/images/santa-hat-3d.webp"
+                alt=""
+                aria-hidden="true"
+                className="absolute -top-7 -left-4 sm:-top-8 sm:-left-5 w-16 h-16 sm:w-20 sm:h-20 -rotate-12 object-contain z-30 pointer-events-none select-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
+              />
+            )}
+            <div ref={simulatorRef} className={`w-full bg-[#FAF9F5] rounded-[22px] shadow-lg relative z-10 ${isFestive && !compact ? "border-2 border-[#991B1B] shadow-black/35" : "shadow-blue-500/10 border-2 border-blue-200/80"} ${compact ? "p-3 sm:p-5" : "p-5 sm:p-8"}`}>
             {compact && isBF && (
               <div className="mb-3 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600/20 via-cyan-500/20 to-amber-500/20 border border-cyan-400/40 flex items-center justify-between text-[11px] font-black uppercase text-cyan-800">
                 <span>🔥 Black das Blacks Consórcio Magalu</span>
@@ -1503,6 +1519,7 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
                 </a>
               </div>
             )}
+            </div>
           </div>
         </div>
       </section>

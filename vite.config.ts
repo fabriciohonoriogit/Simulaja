@@ -21,9 +21,9 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: 'CONTEMPLAR CRM',
         short_name: 'CONTEMPLAR',
-        description: 'CRM Potencializado com A.I. para Consórcios',
-        theme_color: '#0f172a',
-        background_color: '#0f172a',
+        description: 'Sistema de Planejamento e Consórcios Contemplar',
+        theme_color: '#0B2E26',
+        background_color: '#0B2E26',
         display: 'standalone',
         start_url: '/admin',
         icons: [

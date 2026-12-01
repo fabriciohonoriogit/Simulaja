@@ -9,6 +9,8 @@ import { useToast } from "@/components/ui/use-toast";
 import { Mail, Lock, Eye, EyeOff, LogIn, User, MessageSquare, Bot, BarChart2 } from "lucide-react";
 import { JarvisOrb } from "@/components/admin/JarvisOrb";
 import { BlueParticlesBackground } from "@/components/BlueParticlesBackground";
+import { SantaSleighSilhouette } from "@/components/NatalDecorations";
+import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 
 const customAnimations = `
 @keyframes breathe {
@@ -113,49 +115,65 @@ export default function Login() {
     }
   };
 
+  const isFestive = ["natal", "virada"].includes(getActiveCampaignTheme().id);
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden bg-[#040B16]">
+    <div className={`min-h-screen flex flex-col items-center justify-center relative overflow-hidden ${isFestive ? "bg-[#0B2E26]" : "bg-[#040B16]"}`}>
       <style>{customAnimations}</style>
       
-      {/* Background Deep Gradient matching the image */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#021024] via-[#051f3e] to-[#042817] z-0" />
-      <BlueParticlesBackground variant="dark" />
-      
-      {/* Orbs/Particles in the background (using JarvisOrb scaled up and subtle) */}
-      <div className="absolute inset-0 z-0 opacity-20 mix-blend-screen pointer-events-none scale-[1.5] sm:scale-125">
-         <JarvisOrb state="idle" />
-      </div>
+      {/* Background */}
+      {isFestive ? (
+        <>
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 pointer-events-none z-0 bg-cover bg-center bg-no-repeat opacity-15"
+            style={{ backgroundImage: "url('/images/natal-bg-luxury.webp')" }}
+          />
+          <BlueParticlesBackground variant="dark" />
+          <div className="hidden sm:block fixed top-6 right-8 pointer-events-none opacity-25 z-0">
+            <SantaSleighSilhouette className="w-60 h-16 text-rose-200" />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="absolute inset-0 bg-gradient-to-br from-[#021024] via-[#051f3e] to-[#042817] z-0" />
+          <BlueParticlesBackground variant="dark" />
+          <div className="absolute inset-0 z-0 opacity-20 mix-blend-screen pointer-events-none scale-[1.5] sm:scale-125">
+            <JarvisOrb state="idle" />
+          </div>
+        </>
+      )}
 
-      <div className="w-full max-w-[420px] animate-in fade-in duration-1000 z-10 flex flex-col items-center mt-4 sm:mt-8">
+      <div className="w-full max-w-[420px] animate-in fade-in duration-1000 z-10 flex flex-col items-center mt-4 sm:mt-8 px-4">
         
         {/* Logo Section with Atom Rings */}
         <div className="relative flex flex-col items-center mb-6 animate-breathe w-full">
           
           <div className="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center">
             {/* Core Glow */}
-            <div className="absolute inset-0 bg-blue-500/20 blur-2xl rounded-full scale-150" />
+            <div className={`absolute inset-0 blur-2xl rounded-full scale-150 ${isFestive ? "bg-[#991B1B]/25" : "bg-blue-500/20"}`} />
             
             {/* CSS Orbit Rings (Atoms) */}
-            <div className="absolute w-[220%] h-[70%] border border-blue-400/40 rounded-[100%] animate-orbit-1" />
-            <div className="absolute w-[220%] h-[70%] border border-green-400/30 rounded-[100%] animate-orbit-2" />
-            <div className="absolute w-[220%] h-[70%] border border-blue-400/20 rounded-[100%] animate-orbit-3" />
+            <div className={`absolute w-[220%] h-[70%] border rounded-[100%] animate-orbit-1 ${isFestive ? "border-rose-300/45" : "border-blue-400/40"}`} />
+            <div className={`absolute w-[220%] h-[70%] border rounded-[100%] animate-orbit-2 ${isFestive ? "border-white/30" : "border-green-400/30"}`} />
+            <div className={`absolute w-[220%] h-[70%] border rounded-[100%] animate-orbit-3 ${isFestive ? "border-rose-200/25" : "border-blue-400/20"}`} />
 
             {/* Logo Image */}
-            <img src="/icon-512.webp" alt="Logo Contemplar" className="h-28 sm:h-32 w-auto object-contain drop-shadow-[0_0_20px_rgba(59,130,246,0.5)] relative z-10" />
+            <img src="/icon-512.webp?v=natal2026" alt="Logo Contemplar" className={`h-28 sm:h-32 w-auto object-contain relative z-10 ${isFestive ? "drop-shadow-[0_4px_18px_rgba(153,27,27,0.4)]" : "drop-shadow-[0_0_20px_rgba(59,130,246,0.5)]"}`} />
           </div>
 
           <div className="flex flex-col items-center leading-tight mt-8 relative z-10">
             <span className="text-[32px] sm:text-[36px] font-black tracking-widest text-white uppercase drop-shadow-lg">CONTEMPLAR</span>
-            <span className="text-[20px] sm:text-[22px] font-bold tracking-[0.4em] text-[#84CC16] -mt-1 ml-2 drop-shadow-md">CRM</span>
+            <span className={`text-[20px] sm:text-[22px] font-bold tracking-[0.4em] -mt-1 ml-2 drop-shadow-md ${isFestive ? "text-rose-200" : "text-[#84CC16]"}`}>CRM</span>
           </div>
           
           <p className="text-slate-200 text-[13px] sm:text-sm mt-4 font-medium text-center leading-relaxed max-w-[340px] relative z-10 drop-shadow-md">
-            Gerencie clientes, vendas e contemplações<br/>em um só lugar com o poder do <span className="text-[#84CC16] font-bold">Jarvis IA</span>.
+            Gerencie clientes, vendas e contemplações<br/>em um só lugar com o <span className={`font-bold ${isFestive ? "text-rose-200" : "text-[#84CC16]"}`}>Sistema Contemplar</span>.
           </p>
         </div>
 
         {/* Login Card */}
-        <div className="w-full bg-white rounded-[20px] shadow-[0_0_40px_rgba(0,0,0,0.3)] p-6 sm:p-8 relative z-10 border border-white/10">
+        <div className={`w-full bg-white rounded-[20px] shadow-[0_0_40px_rgba(0,0,0,0.35)] p-6 sm:p-8 relative z-10 ${isFestive ? "border-2 border-[#991B1B]/80" : "border border-white/10"}`}>
           <div className="text-center mb-6">
             <h2 className="text-xl sm:text-2xl font-bold text-slate-800">Acesso ao Painel</h2>
             <div className="h-1 w-10 bg-[#84CC16] mx-auto mt-3 rounded-full" />
