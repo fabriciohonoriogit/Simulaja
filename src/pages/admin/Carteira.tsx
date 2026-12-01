@@ -1044,9 +1044,9 @@ export default function Carteira() {
                         <span className="text-[10px] font-black uppercase tracking-wider text-emerald-200 shrink-0">{w.administradora}</span>
                         <span className="text-xs font-black bg-emerald-500 px-2 py-0.5 rounded shrink-0">G: {w.grupo} | C: {w.cota}</span>
                         <Badge className={`text-[9px] font-black uppercase px-2 py-0.5 rounded shrink-0 ${(w as any).tipoGanhador === "sorteio" ? "bg-blue-600 text-white hover:bg-blue-700" :
-                            (w as any).tipoGanhador === "lance_fixo" ? "bg-amber-500 text-white hover:bg-amber-600 animate-pulse" :
-                              (w as any).tipoGanhador === "probabilidade_alta" ? "bg-rose-500 text-white hover:bg-rose-600 animate-pulse" :
-                                "bg-slate-600 text-white hover:bg-slate-700"
+                          (w as any).tipoGanhador === "lance_fixo" ? "bg-amber-500 text-white hover:bg-amber-600 animate-pulse" :
+                            (w as any).tipoGanhador === "probabilidade_alta" ? "bg-rose-500 text-white hover:bg-rose-600 animate-pulse" :
+                              "bg-slate-600 text-white hover:bg-slate-700"
                           }`}>
                           {(w as any).tipoGanhador === "sorteio" ? "Sorteio" :
                             (w as any).tipoGanhador === "lance_fixo" ? "Lance Fixo" :
@@ -1210,483 +1210,462 @@ export default function Carteira() {
               const multiCota = cotas.length > 1;
               const totalCredito = cotas.reduce((s, c) => s + Number(c.valor_credito || 0), 0);
 
-          // Helper: render cota status badge row
-          const renderCotaStatus = (c: Cliente) => {
-            if (editingDateId === c.id) return (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border bg-slate-50 border-slate-200">
-                <Input type="date" className="h-8 text-xs font-bold" value={editDateValue} onChange={e => setEditDateValue(e.target.value)} />
-                <Button size="sm" className="h-8 text-xs font-black" onClick={() => handleSaveDate(c.id, c.lead_id)}>Salvar</Button>
-                <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => setEditingDateId(null)}>Cancelar</Button>
-              </div>
-            );
-            const wait = getWaitTime(c.data_adesao, c.cota_contemplada);
-            const isCancelado = c.status === "cancelado";
-            const isIn = c.status === "inadimplente"; const isCon = !!c.cota_contemplada;
-            
-            // Calculate real-time closeness to lottery draw
-            const lotStatus = lotteryNumber ? getLoteriaStatus(lotteryNumber, c.cota, c.grupo, c.administradora, c.tipo_consorcio) : null;
-
-            const renderCloseWarning = () => {
-              if (!lotStatus || lotStatus.diff === null || lotStatus.diff > 10 || isCon) return null;
-              
-              const isExact = lotStatus.diff === 0;
-              const isLF = lotStatus.diff <= 10 && c.protocolo_lance_fixo === "SIM";
-              
-              if (isExact) {
-                return (
-                  <div className="flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-lg animate-pulse text-[10px] font-black uppercase justify-center w-full">
-                    <span>🏆 Contemplado no Sorteio!</span>
+              // Helper: render cota status badge row
+              const renderCotaStatus = (c: Cliente) => {
+                if (editingDateId === c.id) return (
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border bg-slate-50 border-slate-200">
+                    <Input type="date" className="h-8 text-xs font-bold" value={editDateValue} onChange={e => setEditDateValue(e.target.value)} />
+                    <Button size="sm" className="h-8 text-xs font-black" onClick={() => handleSaveDate(c.id, c.lead_id)}>Salvar</Button>
+                    <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => setEditingDateId(null)}>Cancelar</Button>
                   </div>
                 );
-                const wait = getWaitTime(c.data_adesao, c.cota_contemplada);
-                const isCancelado = c.status === "cancelado";
-                const isIn = c.status === "inadimplente"; const isCon = !!c.cota_contemplada;
+                    const wait = getWaitTime(c.data_adesao, c.cota_contemplada);
+                    const isCancelado = c.status === "cancelado";
+                    const isIn = c.status === "inadimplente"; const isCon = !!c.cota_contemplada;
 
-                // Calculate real-time closeness to lottery draw
-                const lotStatus = lotteryNumber ? getLoteriaStatus(lotteryNumber, c.cota, c.grupo, c.administradora, c.tipo_consorcio) : null;
+                    // Calculate real-time closeness to lottery draw
+                    const lotStatus = lotteryNumber ? getLoteriaStatus(lotteryNumber, c.cota, c.grupo, c.administradora, c.tipo_consorcio) : null;
 
-                const renderCloseWarning = () => {
-                  if (!lotStatus || lotStatus.diff === null || lotStatus.diff > 10 || isCon) return null;
+                    const renderCloseWarning = () => {
+                      if (!lotStatus || lotStatus.diff === null || lotStatus.diff > 10 || isCon) return null;
 
-                  const isExact = lotStatus.diff === 0;
-                  const isLF = lotStatus.diff <= 10 && c.protocolo_lance_fixo === "SIM";
+                      const isExact = lotStatus.diff === 0;
+                      const isLF = lotStatus.diff <= 10 && c.protocolo_lance_fixo === "SIM";
 
-                  if (isExact) {
-                    return (
-                      <div className="flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-lg animate-pulse text-[10px] font-black uppercase justify-center w-full">
-                        <span>🏆 Contemplado no Sorteio!</span>
-                      </div>
-                    );
-                  }
-
-                  if (isLF) {
-                    return (
-                      <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-700 border border-amber-100 rounded-lg animate-pulse text-[10px] font-black uppercase justify-center w-full">
-                        <span>🏹 Margem de Contemplação: Lance Fixo (Dif: {lotStatus.diff})</span>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div className="flex items-center gap-1.5 px-3 py-1 bg-rose-50 text-rose-700 border border-rose-100 rounded-lg animate-pulse text-[10px] font-black uppercase justify-center w-full">
-                      <span>⚡ Probabilidade de Contemplação (Dif: {lotStatus.diff})</span>
-                    </div>
-                  );
-                };
-
-                return (
-                  <div className="space-y-2 w-full">
-                    {renderCloseWarning()}
-                    <div className={`group flex items-center gap-2 px-3 py-1.5 rounded-lg border relative ${isCancelado ? "bg-red-100 text-red-800 border-red-300" : isIn ? "bg-rose-50 text-rose-700 border-rose-200" : isCon ? "bg-blue-50 text-blue-700 border-blue-200" : "bg-amber-50 text-amber-700 border-amber-100"}`}>
-                      <Clock className="h-3 w-3 shrink-0" />
-                      <div className="flex-1">
-                        <p className="text-[9px] font-black uppercase text-center opacity-80 tracking-widest">{isCancelado ? "Cota Cancelada" : isIn ? "Cliente Inadimplente" : isCon ? "Cota Contemplada" : "Aguardando contemplação"}</p>
-                        <p className={`text-[12px] font-black uppercase tracking-wider text-center ${isCancelado ? "text-red-800" : isIn ? "text-rose-700" : isCon ? "text-blue-700" : "text-amber-700"}`}>{isCancelado ? "Arquivado em Cancelados" : isIn ? `Total: ${wait.label}` : wait.label}</p>
-                      </div>
-                      <button onClick={() => { setEditingDateId(c.id); setEditDateValue(c.data_adesao ? new Date(c.data_adesao).toISOString().split('T')[0] : ''); }} className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md bg-white/50 hover:bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-slate-600 shadow-sm" title="Corrigir Data de Adesão"><Pencil className="h-3 w-3" /></button>
-                    </div>
-                  </div>
-                );
-              };
-
-              // Helper: cota action buttons
-              const renderCotaActions = (c: Cliente) => (
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={loadingClientTratativas === c.id}
-                    className={`flex-1 h-8 text-[9px] font-black uppercase gap-1.5 ${c.lead_id && leadsComLance.has(c.lead_id) ? "bg-emerald-500 text-white border-emerald-500 hover:bg-emerald-600" : "border-slate-200 hover:bg-slate-50 text-slate-600"}`}
-                    onTouchStart={(e) => e.stopPropagation()}
-                    onClick={() => handleOpenTratativas(c)}
-                  >
-                    {loadingClientTratativas === c.id ? <RefreshCw className="h-3 w-3 animate-spin" /> : <NotebookPen className="h-3 w-3" />}
-                    {c.lead_id && leadsComLance.has(c.lead_id) ? "Lance" : "Tratativas"}
-                  </Button>
-                  {c.celular && (
-                    <>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 w-8 p-0 text-emerald-500 hover:bg-emerald-50 rounded-lg shrink-0"
-                        onClick={() => {
-                          const digits = c.celular?.replace(/\D/g, "") || "";
-                          const formattedPhone = digits.startsWith("55") ? digits : `55${digits}`;
-                          window.open(getWhatsAppWebUrl(formattedPhone), "_blank");
-                        }}
-                        title="WhatsApp"
-                      >
-                        <WhatsAppIcon className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 w-8 p-0 text-sky-500 hover:bg-sky-50 rounded-lg shrink-0"
-                        onClick={() => {
-                          telegramService.abrirChatTelegram({
-                            destinatario: c.celular || "",
-                            mensagem: `Olá, ${c.nome}! Tudo bem? Aqui é o Fabrício da Prospera Plan / Consórcio Magalu.`
-                          });
-                        }}
-                        title="Telegram"
-                      >
-                        <TelegramIcon className="h-4 w-4" />
-                      </Button>
-                    </>
-                  )}
-                  {c.boleto_url && <Button variant="ghost" size="sm" className="h-8 text-[9px] font-black uppercase bg-blue-50 text-blue-600" onClick={() => window.open(c.boleto_url!, '_blank')}><FileText className="h-3 w-3" /></Button>}
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-rose-500 hover:bg-rose-50 rounded-lg shrink-0" onClick={() => handleMarkAsInadimplente(c)} title="Inadimplente"><ShieldAlert className="h-4 w-4" /></Button>
-                  <Button variant="ghost" size="sm" className={`h-8 w-8 p-0 rounded-lg shrink-0 ${c.status === "cancelado" ? "text-emerald-600 hover:bg-emerald-50" : "text-red-600 hover:bg-red-100"}`} onClick={() => handleToggleCancelado(c)} title={c.status === "cancelado" ? "Restaurar para Ativo" : "Marcar como Cancelado"}>{c.status === "cancelado" ? <RotateCcw className="h-4 w-4" /> : <Ban className="h-4 w-4" />}</Button>
-                  {!c.cota_contemplada && c.status !== "cancelado" && <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-amber-500 hover:bg-amber-50 rounded-lg shrink-0" onClick={() => handleManualContemplationAction(c)} title="Contemplar"><Trophy className="h-4 w-4" /></Button>}
-                </div>
-              );
-
-              const novaCotaBtn = (
-                <Button size="sm" variant="outline" className="h-6 px-2 text-[9px] font-black uppercase gap-1 text-indigo-600 border-indigo-200 hover:bg-indigo-50" onClick={() => { setNewCotaCliente({ nome: primeiro.nome, celular: primeiro.celular, administradora: primeiro.administradora, tipo_consorcio: primeiro.tipo_consorcio }); setNewCotaForm({ grupo: "", cota: "", valor_credito: "", data_adesao: "" }); }}>
-                  <Plus className="h-3 w-3" /> Nova Cota
-                </Button>
-              );
-
-              // ── SINGLE COTA: original compact card ─────────────────────────────
-              if (!multiCota) {
-                const c = cotas[0];
-                return (
-                  <div key={nomeKey} className="p-4 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-all">
-                    <div key={nomeKey} className={`p-4 rounded-2xl shadow-sm hover:shadow-md transition-all ${c.status === "cancelado" ? "bg-red-50/90 border-2 border-red-400 shadow-red-100" : "bg-white border border-slate-100"}`}>
-                      <div className="flex items-start justify-between mb-3 gap-2">
-                        <div className="flex flex-col min-w-0">
-                          <div className="flex items-center gap-2">
-                            <Checkbox
-                              checked={selectedClients.has(c.id)}
-                              onCheckedChange={(checked) => {
-                                const newSet = new Set(selectedClients);
-                                if (checked) newSet.add(c.id);
-                                else newSet.delete(c.id);
-                                setSelectedClients(newSet);
-                              }}
-                              className="h-4 w-4 rounded border-slate-300 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600"
-                            />
-                            {getSegmentIcon(c.tipo_consorcio)}
-                            <h4 className="font-black text-slate-900 truncate">{formatToUpper(c.nome)}</h4>
+                      if (isExact) {
+                        return (
+                          <div className="flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-lg animate-pulse text-[10px] font-black uppercase justify-center w-full">
+                            <span>🏆 Contemplado no Sorteio!</span>
                           </div>
-                          {c.administradora && <span className="text-[9px] font-black text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded uppercase w-fit mt-1">{formatToUpper(c.administradora)}</span>}
-                        </div>
-                        <Badge variant={c.status === "cancelado" || c.status === "inadimplente" ? "destructive" : c.cota_contemplada ? "default" : "outline"} className="text-[10px] font-black uppercase shrink-0">
-                          {c.status === "cancelado" ? "CANCELADO" : c.status === "inadimplente" ? "INADIMPLENTE" : c.cota_contemplada ? "CONTEMPLADO" : "ATIVO"}
-                        </Badge>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4 text-xs mb-4">
-                        <div className="cursor-pointer bg-slate-50 p-2 rounded-lg hover:bg-slate-100" onClick={() => c.grupo && (setSelectedGrupo(c.grupo), setShowContemplations(true), fetchContemplations(c.grupo))}>
-                          <p className="text-slate-400 font-bold uppercase text-[9px]">Grupo / Cota</p>
-                          <p className="font-black flex items-center gap-1">{formatToFourDigits(c.grupo) || "-"} / {formatToFourDigits(c.cota) || "-"} <ExternalLink className="h-3 w-3" /></p>
-                        </div>
-                        <div className="p-2 border-l border-slate-50">
-                          <p className="text-slate-400 font-bold uppercase text-[9px]">Crédito</p>
-                          <p className="font-black text-blue-600">{formatCurrency(Number(c.valor_credito || 0))}</p>
-                        </div>
-                      </div>
-                      <div className="mb-3 flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-100 hover:bg-slate-100 transition-colors">
-                        <Checkbox
-                          id={`lance-fixo-${c.id}`}
-                          checked={c.protocolo_lance_fixo === "SIM"}
-                          onCheckedChange={() => handleToggleLanceFixo(c.id, c.protocolo_lance_fixo)}
-                          className="h-4 w-4 rounded border-slate-300 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600 cursor-pointer"
-                        />
-                        <label htmlFor={`lance-fixo-${c.id}`} className="text-xs font-bold text-slate-700 cursor-pointer select-none">
-                          🏹 Lance Fixo Ativo
-                        </label>
-                      </div>
-                      <div className="mb-4">{renderCotaStatus(c)}</div>
-                      <div className="flex gap-2">
-                        {renderCotaActions(c)}
-                        <div className="ml-auto">{novaCotaBtn}</div>
-                      </div>
-                    </div>
-                    );
-          }
+                        );
+                      }
 
-                    // ── MULTI-COTA: same card, side by side in the same row ────────────
-                    return (
-                    <div key={nomeKey} className="col-span-full">
-                      {/* Thin grouping strip */}
-                      <div className="flex items-center justify-between px-1 mb-2">
-                        <div className="flex items-center gap-2">
-                          {getSegmentIcon(primeiro.tipo_consorcio)}
-                          <span className="text-xs font-black text-indigo-700 uppercase tracking-wide">{formatToUpper(primeiro.nome)}</span>
-                          <span className="text-[9px] font-black bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-full">{cotas.length} COTAS · Total: {formatCurrency(totalCredito)}</span>
-                        </div>
-                        {novaCotaBtn}
-                      </div>
-
-                      {/* Row of identical compact cards */}
-                      <div className={`grid gap-4 ${cotas.length === 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"}`}>
-                        {cotas.map((c, idx) => (
-                          <div key={c.id} className="p-4 rounded-2xl bg-white border border-indigo-100 shadow-sm hover:shadow-md transition-all">
-                            <div key={c.id} className={`p-4 rounded-2xl shadow-sm hover:shadow-md transition-all ${c.status === "cancelado" ? "bg-red-50/90 border-2 border-red-400 shadow-red-100" : "bg-white border border-indigo-100"}`}>
-                              <div className="flex items-start justify-between mb-3 gap-2">
-                                <div className="flex flex-col min-w-0">
-                                  <div className="flex items-center gap-2">
-                                    <Checkbox
-                                      checked={selectedClients.has(c.id)}
-                                      onCheckedChange={(checked) => {
-                                        const newSet = new Set(selectedClients);
-                                        if (checked) newSet.add(c.id);
-                                        else newSet.delete(c.id);
-                                        setSelectedClients(newSet);
-                                      }}
-                                      className="h-4 w-4 rounded border-slate-300 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600"
-                                    />
-                                    <span className="text-[9px] font-black text-indigo-400 bg-indigo-50 px-1.5 py-0.5 rounded uppercase">Cota {idx + 1}</span>
-                                  </div>
-                                  {c.administradora && <span className="text-[9px] font-black text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded uppercase w-fit mt-1">{formatToUpper(c.administradora)}</span>}
-                                </div>
-                                <Badge variant={c.status === "cancelado" || c.status === "inadimplente" ? "destructive" : c.cota_contemplada ? "default" : "outline"} className="text-[10px] font-black uppercase shrink-0">
-                                  {c.status === "cancelado" ? "CANCELADO" : c.status === "inadimplente" ? "INADIMPLENTE" : c.cota_contemplada ? "CONTEMPLADO" : "ATIVO"}
-                                </Badge>
-                              </div>
-                              <div className="grid grid-cols-2 gap-4 text-xs mb-4">
-                                <div className="cursor-pointer bg-slate-50 p-2 rounded-lg hover:bg-slate-100" onClick={() => c.grupo && (setSelectedGrupo(c.grupo), setShowContemplations(true), fetchContemplations(c.grupo))}>
-                                  <p className="text-slate-400 font-bold uppercase text-[9px]">Grupo / Cota</p>
-                                  <p className="font-black flex items-center gap-1">{formatToFourDigits(c.grupo) || "-"} / {formatToFourDigits(c.cota) || "-"} <ExternalLink className="h-3 w-3" /></p>
-                                </div>
-                                <div className="p-2 border-l border-slate-50">
-                                  <p className="text-slate-400 font-bold uppercase text-[9px]">Crédito</p>
-                                  <p className="font-black text-blue-600">{formatCurrency(Number(c.valor_credito || 0))}</p>
-                                </div>
-                              </div>
-                              <div className="mb-3 flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-100 hover:bg-slate-100 transition-colors">
-                                <Checkbox
-                                  id={`lance-fixo-${c.id}`}
-                                  checked={c.protocolo_lance_fixo === "SIM"}
-                                  onCheckedChange={() => handleToggleLanceFixo(c.id, c.protocolo_lance_fixo)}
-                                  className="h-4 w-4 rounded border-slate-300 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600 cursor-pointer"
-                                />
-                                <label htmlFor={`lance-fixo-${c.id}`} className="text-xs font-bold text-slate-700 cursor-pointer select-none">
-                                  🏹 Lance Fixo Ativo
-                                </label>
-                              </div>
-                              <div className="mb-4">{renderCotaStatus(c)}</div>
-                              {renderCotaActions(c)}
-                            </div>
-                ))}
+                      if (isLF) {
+                        return (
+                          <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-700 border border-amber-100 rounded-lg animate-pulse text-[10px] font-black uppercase justify-center w-full">
+                            <span>🏹 Margem de Contemplação: Lance Fixo (Dif: {lotStatus.diff})</span>
                           </div>
-            </div>
+                        );
+                      }
+
+                      return (
+                        <div className="flex items-center gap-1.5 px-3 py-1 bg-rose-50 text-rose-700 border border-rose-100 rounded-lg animate-pulse text-[10px] font-black uppercase justify-center w-full">
+                          <span>⚡ Probabilidade de Contemplação (Dif: {lotStatus.diff})</span>
+                        </div>
                       );
-        });
-      })()}
-                    </div>
+                    };
 
-                    {/* Floating Action Bar para Disparo em Massa */}
-                    {selectedClients.size > 0 && (
-                      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-white px-6 py-4 rounded-full shadow-[0_10px_40px_-10px_rgba(0,0,0,0.3)] border border-indigo-100 flex items-center gap-6 z-50 animate-in slide-in-from-bottom-10 fade-in duration-300">
-                        <div className="flex items-center gap-3">
-                          <div className="h-10 w-10 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-black text-lg">
-                            {selectedClients.size}
+                    return (
+                      <div className="space-y-2 w-full">
+                        {renderCloseWarning()}
+                        <div className={`group flex items-center gap-2 px-3 py-1.5 rounded-lg border relative ${isCancelado ? "bg-red-100 text-red-800 border-red-300" : isIn ? "bg-rose-50 text-rose-700 border-rose-200" : isCon ? "bg-blue-50 text-blue-700 border-blue-200" : "bg-amber-50 text-amber-700 border-amber-100"}`}>
+                          <Clock className="h-3 w-3 shrink-0" />
+                          <div className="flex-1">
+                            <p className="text-[9px] font-black uppercase text-center opacity-80 tracking-widest">{isCancelado ? "Cota Cancelada" : isIn ? "Cliente Inadimplente" : isCon ? "Cota Contemplada" : "Aguardando contemplação"}</p>
+                            <p className={`text-[12px] font-black uppercase tracking-wider text-center ${isCancelado ? "text-red-800" : isIn ? "text-rose-700" : isCon ? "text-blue-700" : "text-amber-700"}`}>{isCancelado ? "Arquivado em Cancelados" : isIn ? `Total: ${wait.label}` : wait.label}</p>
                           </div>
-                          <div className="flex flex-col">
-                            <span className="text-sm font-black text-slate-900">Clientes Selecionados</span>
-                            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Prontos para envio</span>
-                          </div>
+                          <button onClick={() => { setEditingDateId(c.id); setEditDateValue(c.data_adesao ? new Date(c.data_adesao).toISOString().split('T')[0] : ''); }} className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md bg-white/50 hover:bg-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-slate-600 shadow-sm" title="Corrigir Data de Adesão"><Pencil className="h-3 w-3" /></button>
                         </div>
-                        <div className="h-10 w-px bg-slate-200"></div>
-                        <div className="flex items-center gap-3">
+                      </div>
+                    );
+                  };
+
+                  // Helper: cota action buttons
+                  const renderCotaActions = (c: Cliente) => (
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={loadingClientTratativas === c.id}
+                        className={`flex-1 h-8 text-[9px] font-black uppercase gap-1.5 ${c.lead_id && leadsComLance.has(c.lead_id) ? "bg-emerald-500 text-white border-emerald-500 hover:bg-emerald-600" : "border-slate-200 hover:bg-slate-50 text-slate-600"}`}
+                        onTouchStart={(e) => e.stopPropagation()}
+                        onClick={() => handleOpenTratativas(c)}
+                      >
+                        {loadingClientTratativas === c.id ? <RefreshCw className="h-3 w-3 animate-spin" /> : <NotebookPen className="h-3 w-3" />}
+                        {c.lead_id && leadsComLance.has(c.lead_id) ? "Lance" : "Tratativas"}
+                      </Button>
+                      {c.celular && (
+                        <>
                           <Button
                             variant="ghost"
-                            onClick={() => setSelectedClients(new Set())}
-                            className="font-bold text-slate-500 hover:text-slate-700"
+                            size="sm"
+                            className="h-8 w-8 p-0 text-emerald-500 hover:bg-emerald-50 rounded-lg shrink-0"
+                            onClick={() => {
+                              const digits = c.celular?.replace(/\D/g, "") || "";
+                              const formattedPhone = digits.startsWith("55") ? digits : `55${digits}`;
+                              window.open(getWhatsAppWebUrl(formattedPhone), "_blank");
+                            }}
+                            title="WhatsApp"
                           >
-                            Cancelar
+                            <WhatsAppIcon className="h-4 w-4" />
                           </Button>
                           <Button
-                            onClick={() => setShowBulkMessageModal(true)}
-                            className="bg-emerald-500 hover:bg-emerald-600 text-white font-black uppercase tracking-widest gap-2 shadow-lg shadow-emerald-500/20"
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0 text-sky-500 hover:bg-sky-50 rounded-lg shrink-0"
+                            onClick={() => {
+                              telegramService.abrirChatTelegram({
+                                destinatario: c.celular || "",
+                                mensagem: `Olá, ${c.nome}! Tudo bem? Aqui é o Fabrício da Prospera Plan / Consórcio Magalu.`
+                              });
+                            }}
+                            title="Telegram"
                           >
-                            <Zap className="h-4 w-4 fill-white" /> Disparo em Massa
+                            <TelegramIcon className="h-4 w-4" />
                           </Button>
-                        </div>
-                      </div>
-                    )}
+                        </>
+                      )}
+                      {c.boleto_url && <Button variant="ghost" size="sm" className="h-8 text-[9px] font-black uppercase bg-blue-50 text-blue-600" onClick={() => window.open(c.boleto_url!, '_blank')}><FileText className="h-3 w-3" /></Button>}
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-rose-500 hover:bg-rose-50 rounded-lg shrink-0" onClick={() => handleMarkAsInadimplente(c)} title="Inadimplente"><ShieldAlert className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="sm" className={`h-8 w-8 p-0 rounded-lg shrink-0 ${c.status === "cancelado" ? "text-emerald-600 hover:bg-emerald-50" : "text-red-600 hover:bg-red-100"}`} onClick={() => handleToggleCancelado(c)} title={c.status === "cancelado" ? "Restaurar para Ativo" : "Marcar como Cancelado"}>{c.status === "cancelado" ? <RotateCcw className="h-4 w-4" /> : <Ban className="h-4 w-4" />}</Button>
+                      {!c.cota_contemplada && c.status !== "cancelado" && <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-amber-500 hover:bg-amber-50 rounded-lg shrink-0" onClick={() => handleManualContemplationAction(c)} title="Contemplar"><Trophy className="h-4 w-4" /></Button>}
+                    </div>
+                  );
 
-                    {/* Modal Nova Cota */}
-                    <BulkWhatsAppModal
-                      open={showBulkMessageModal}
-                      onOpenChange={setShowBulkMessageModal}
-                      selectedClients={clientes.filter(c => selectedClients.has(c.id))}
-                      organizacaoId={profile?.organizacao_id}
-                      onComplete={() => {
-                        setShowBulkMessageModal(false);
-                        setSelectedClients(new Set());
-                      }}
-                    />
+                  const novaCotaBtn = (
+                    <Button size="sm" variant="outline" className="h-6 px-2 text-[9px] font-black uppercase gap-1 text-indigo-600 border-indigo-200 hover:bg-indigo-50" onClick={() => { setNewCotaCliente({ nome: primeiro.nome, celular: primeiro.celular, administradora: primeiro.administradora, tipo_consorcio: primeiro.tipo_consorcio }); setNewCotaForm({ grupo: "", cota: "", valor_credito: "", data_adesao: "" }); }}>
+                      <Plus className="h-3 w-3" /> Nova Cota
+                    </Button>
+                  );
 
-                    <Dialog open={!!newCotaCliente} onOpenChange={(open) => { if (!open) setNewCotaCliente(null); }}>
-                      <DialogContent className="max-w-sm">
-                        <DialogHeader>
-                          <DialogTitle className="flex items-center gap-2">
-                            <Plus className="h-5 w-5 text-indigo-500" />
-                            Nova Cota — {newCotaCliente?.nome}
-                          </DialogTitle>
-                          <DialogDescription className="text-xs text-slate-500">
-                            Os dados do cliente ({newCotaCliente?.administradora}) serão mantidos. Preencha apenas os dados do novo contrato.
-                          </DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-3 py-2">
-                          <div className="grid grid-cols-2 gap-3">
-                            <div>
-                              <label className="text-[10px] font-black uppercase text-slate-500">Grupo</label>
-                              <Input placeholder="ex: 1561" value={newCotaForm.grupo} onChange={e => setNewCotaForm(p => ({ ...p, grupo: e.target.value }))} className="h-9 font-bold mt-1" />
+                  // ── SINGLE COTA: original compact card ─────────────────────────────
+                  if (!multiCota) {
+                    const c = cotas[0];
+                    return (
+                        <div key={nomeKey} className={`p-4 rounded-2xl shadow-sm hover:shadow-md transition-all ${c.status === "cancelado" ? "bg-red-50/90 border-2 border-red-400 shadow-red-100" : "bg-white border border-slate-100"}`}>
+                          <div className="flex items-start justify-between mb-3 gap-2">
+                            <div className="flex flex-col min-w-0">
+                              <div className="flex items-center gap-2">
+                                <Checkbox
+                                  checked={selectedClients.has(c.id)}
+                                  onCheckedChange={(checked) => {
+                                    const newSet = new Set(selectedClients);
+                                    if (checked) newSet.add(c.id);
+                                    else newSet.delete(c.id);
+                                    setSelectedClients(newSet);
+                                  }}
+                                  className="h-4 w-4 rounded border-slate-300 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600"
+                                />
+                                {getSegmentIcon(c.tipo_consorcio)}
+                                <h4 className="font-black text-slate-900 truncate">{formatToUpper(c.nome)}</h4>
+                              </div>
+                              {c.administradora && <span className="text-[9px] font-black text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded uppercase w-fit mt-1">{formatToUpper(c.administradora)}</span>}
                             </div>
-                            <div>
-                              <label className="text-[10px] font-black uppercase text-slate-500">Cota</label>
-                              <Input placeholder="ex: 0617" value={newCotaForm.cota} onChange={e => setNewCotaForm(p => ({ ...p, cota: e.target.value }))} className="h-9 font-bold mt-1" />
+                            <Badge variant={c.status === "cancelado" || c.status === "inadimplente" ? "destructive" : c.cota_contemplada ? "default" : "outline"} className="text-[10px] font-black uppercase shrink-0">
+                              {c.status === "cancelado" ? "CANCELADO" : c.status === "inadimplente" ? "INADIMPLENTE" : c.cota_contemplada ? "CONTEMPLADO" : "ATIVO"}
+                            </Badge>
+                          </div>
+                          <div className="grid grid-cols-2 gap-4 text-xs mb-4">
+                            <div className="cursor-pointer bg-slate-50 p-2 rounded-lg hover:bg-slate-100" onClick={() => c.grupo && (setSelectedGrupo(c.grupo), setShowContemplations(true), fetchContemplations(c.grupo))}>
+                              <p className="text-slate-400 font-bold uppercase text-[9px]">Grupo / Cota</p>
+                              <p className="font-black flex items-center gap-1">{formatToFourDigits(c.grupo) || "-"} / {formatToFourDigits(c.cota) || "-"} <ExternalLink className="h-3 w-3" /></p>
+                            </div>
+                            <div className="p-2 border-l border-slate-50">
+                              <p className="text-slate-400 font-bold uppercase text-[9px]">Crédito</p>
+                              <p className="font-black text-blue-600">{formatCurrency(Number(c.valor_credito || 0))}</p>
                             </div>
                           </div>
-                          <div>
-                            <label className="text-[10px] font-black uppercase text-slate-500">Crédito (R$)</label>
-                            <Input type="number" placeholder="ex: 106000" value={newCotaForm.valor_credito} onChange={e => setNewCotaForm(p => ({ ...p, valor_credito: e.target.value }))} className="h-9 font-bold mt-1" />
+                          <div className="mb-3 flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-100 hover:bg-slate-100 transition-colors">
+                            <Checkbox
+                              id={`lance-fixo-${c.id}`}
+                              checked={c.protocolo_lance_fixo === "SIM"}
+                              onCheckedChange={() => handleToggleLanceFixo(c.id, c.protocolo_lance_fixo)}
+                              className="h-4 w-4 rounded border-slate-300 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600 cursor-pointer"
+                            />
+                            <label htmlFor={`lance-fixo-${c.id}`} className="text-xs font-bold text-slate-700 cursor-pointer select-none">
+                              🏹 Lance Fixo Ativo
+                            </label>
                           </div>
-                          <div>
-                            <label className="text-[10px] font-black uppercase text-slate-500">Data de Adesão / Fechamento</label>
-                            <Input type="date" value={newCotaForm.data_adesao} onChange={e => setNewCotaForm(p => ({ ...p, data_adesao: e.target.value }))} className="h-9 font-bold mt-1" />
+                          <div className="mb-4">{renderCotaStatus(c)}</div>
+                          <div className="flex gap-2">
+                            {renderCotaActions(c)}
+                            <div className="ml-auto">{novaCotaBtn}</div>
                           </div>
                         </div>
-                        <div className="flex gap-2 pt-2">
-                          <Button variant="outline" className="flex-1" onClick={() => setNewCotaCliente(null)}>Cancelar</Button>
-                          <Button
-                            className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-black"
-                            disabled={savingNewCota || !newCotaForm.grupo || !newCotaForm.cota}
-                            onClick={handleAddNovaCota}
-                          >
-                            {savingNewCota ? <RefreshCw className="h-4 w-4 animate-spin" /> : "Salvar Nova Cota"}
-                          </Button>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
+                        );
+          }
 
-                    <Dialog open={!!manualContemplationClient} onOpenChange={(open) => { if (!open) setManualContemplationClient(null); }}>
-                      <DialogContent className="max-w-sm text-center p-8 bg-gradient-to-br from-amber-400 to-amber-600 border-none rounded-3xl shadow-2xl">
-                        <DialogHeader>
-                          <DialogTitle className="sr-only">Cliente Contemplado</DialogTitle>
-                        </DialogHeader>
-                        <Trophy className="h-20 w-20 mx-auto text-white drop-shadow-md mb-4 animate-bounce" />
-                        <h2 className="text-3xl font-black text-white uppercase tracking-wider mb-2 drop-shadow-md">
-                          Contemplado!
-                        </h2>
-                        <p className="text-amber-100 font-bold mb-4">
-                          {manualContemplationClient?.nome}
-                        </p>
-                        <p className="text-sm text-amber-100 bg-black/10 rounded-lg px-4 py-2 inline-block font-black mt-2">
-                          G: {manualContemplationClient?.grupo} / C: {manualContemplationClient?.cota}
-                        </p>
-                        <Button
-                          className="w-full mt-6 bg-white text-amber-600 hover:bg-amber-50 font-black uppercase tracking-widest h-12 rounded-xl"
-                          onClick={() => setManualContemplationClient(null)}
-                        >
-                          Incrível!
-                        </Button>
-                      </DialogContent>
-                    </Dialog>
-
-                    <HistoricoModal
-                      lead={selectedLeadForHistory}
-                      onClose={() => {
-                        setSelectedLeadForHistory(null);
-                        // Atualiza para garantir que se um lance foi incluído, o botão fique verde
-                        fetchClientes();
-                      }}
-                    />
-
-                    <Dialog open={showContemplations} onOpenChange={setShowContemplations}>
-                      <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col">
-                        <DialogHeader>
-                          <DialogTitle className="flex items-center gap-2">
-                            <Trophy className="h-5 w-5 text-amber-500" />
-                            Cotas Contempladas — Grupo {selectedGrupo}
-                          </DialogTitle>
-                          <DialogDescription className="text-xs text-slate-500">
-                            {cotasContempladas.length} cota(s) registrada(s). Digite o número e pressione Enter ou clique em Incluir.
-                          </DialogDescription>
-                        </DialogHeader>
-
-                        {/* Input fixo — sempre visível */}
-                        <div className="flex gap-2 pt-2 pb-3 border-b border-slate-100 shrink-0">
-                          <Input
-                            placeholder="Nº da cota contemplada..."
-                            value={newCota}
-                            onChange={e => setNewCota(e.target.value)}
-                            onKeyDown={e => e.key === "Enter" && handleAddContemplation()}
-                            className="h-11 text-base font-bold"
-                            autoFocus
-                          />
-                          <Button
-                            onClick={handleAddContemplation}
-                            disabled={!newCota.trim()}
-                            className="h-11 px-6 font-black bg-amber-500 hover:bg-amber-600 text-white shrink-0"
-                          >
-                            <Plus className="h-4 w-4 mr-1" /> Incluir
-                          </Button>
-                        </div>
-
-                        {/* Grade de cotas com scroll independente */}
-                        <div className="flex-1 overflow-y-auto pr-1">
-                          {loadingContemplations ? (
-                            <div className="flex items-center justify-center py-10 text-slate-400 text-sm animate-pulse">
-                              Carregando cotas...
+                        // ── MULTI-COTA: same card, side by side in the same row ────────────
+                        return (
+                        <div key={nomeKey} className="col-span-full">
+                          {/* Thin grouping strip */}
+                          <div className="flex items-center justify-between px-1 mb-2">
+                            <div className="flex items-center gap-2">
+                              {getSegmentIcon(primeiro.tipo_consorcio)}
+                              <span className="text-xs font-black text-indigo-700 uppercase tracking-wide">{formatToUpper(primeiro.nome)}</span>
+                              <span className="text-[9px] font-black bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-full">{cotas.length} COTAS · Total: {formatCurrency(totalCredito)}</span>
                             </div>
-                          ) : cotasContempladas.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center py-10 text-slate-400 gap-2">
-                              <Trophy className="h-8 w-8 opacity-20" />
-                              <p className="text-sm font-medium">Nenhuma cota contemplada registrada.</p>
-                            </div>
-                          ) : (
-                            <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2 py-3">
-                              {cotasContempladas.map(c => (
-                                <div
-                                  key={c.id}
-                                  className="group relative aspect-square bg-amber-50 border border-amber-100 rounded-xl flex items-center justify-center font-black text-sm text-amber-800 hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition-all cursor-default"
-                                >
-                                  {c.cota}
-                                  <button
-                                    onClick={() => handleDeleteContemplation(c.id)}
-                                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
-                                    title="Excluir cota"
-                                  >
-                                    <Trash2 className="h-2.5 w-2.5" />
-                                  </button>
+                            {novaCotaBtn}
+                          </div>
+
+                          {/* Row of identical compact cards */}
+                          <div className={`grid gap-4 ${cotas.length === 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"}`}>
+                            {cotas.map((c, idx) => (
+                                <div key={c.id} className={`p-4 rounded-2xl shadow-sm hover:shadow-md transition-all ${c.status === "cancelado" ? "bg-red-50/90 border-2 border-red-400 shadow-red-100" : "bg-white border border-indigo-100"}`}>
+                                  <div className="flex items-start justify-between mb-3 gap-2">
+                                    <div className="flex flex-col min-w-0">
+                                      <div className="flex items-center gap-2">
+                                        <Checkbox
+                                          checked={selectedClients.has(c.id)}
+                                          onCheckedChange={(checked) => {
+                                            const newSet = new Set(selectedClients);
+                                            if (checked) newSet.add(c.id);
+                                            else newSet.delete(c.id);
+                                            setSelectedClients(newSet);
+                                          }}
+                                          className="h-4 w-4 rounded border-slate-300 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600"
+                                        />
+                                        <span className="text-[9px] font-black text-indigo-400 bg-indigo-50 px-1.5 py-0.5 rounded uppercase">Cota {idx + 1}</span>
+                                      </div>
+                                      {c.administradora && <span className="text-[9px] font-black text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded uppercase w-fit mt-1">{formatToUpper(c.administradora)}</span>}
+                                    </div>
+                                    <Badge variant={c.status === "cancelado" || c.status === "inadimplente" ? "destructive" : c.cota_contemplada ? "default" : "outline"} className="text-[10px] font-black uppercase shrink-0">
+                                      {c.status === "cancelado" ? "CANCELADO" : c.status === "inadimplente" ? "INADIMPLENTE" : c.cota_contemplada ? "CONTEMPLADO" : "ATIVO"}
+                                    </Badge>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-4 text-xs mb-4">
+                                    <div className="cursor-pointer bg-slate-50 p-2 rounded-lg hover:bg-slate-100" onClick={() => c.grupo && (setSelectedGrupo(c.grupo), setShowContemplations(true), fetchContemplations(c.grupo))}>
+                                      <p className="text-slate-400 font-bold uppercase text-[9px]">Grupo / Cota</p>
+                                      <p className="font-black flex items-center gap-1">{formatToFourDigits(c.grupo) || "-"} / {formatToFourDigits(c.cota) || "-"} <ExternalLink className="h-3 w-3" /></p>
+                                    </div>
+                                    <div className="p-2 border-l border-slate-50">
+                                      <p className="text-slate-400 font-bold uppercase text-[9px]">Crédito</p>
+                                      <p className="font-black text-blue-600">{formatCurrency(Number(c.valor_credito || 0))}</p>
+                                    </div>
+                                  </div>
+                                  <div className="mb-3 flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-100 hover:bg-slate-100 transition-colors">
+                                    <Checkbox
+                                      id={`lance-fixo-${c.id}`}
+                                      checked={c.protocolo_lance_fixo === "SIM"}
+                                      onCheckedChange={() => handleToggleLanceFixo(c.id, c.protocolo_lance_fixo)}
+                                      className="h-4 w-4 rounded border-slate-300 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600 cursor-pointer"
+                                    />
+                                    <label htmlFor={`lance-fixo-${c.id}`} className="text-xs font-bold text-slate-700 cursor-pointer select-none">
+                                      🏹 Lance Fixo Ativo
+                                    </label>
+                                  </div>
+                                  <div className="mb-4">{renderCotaStatus(c)}</div>
+                                  {renderCotaActions(c)}
                                 </div>
-                              ))}
-                            </div>
-                          )}
+                ))}
+                              </div>
+            </div>
+                          );
+        });
+      })()}
                         </div>
-                      </DialogContent>
-                    </Dialog>
-                  </div>
+
+                        {/* Floating Action Bar para Disparo em Massa */}
+                        {selectedClients.size > 0 && (
+                          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-white px-6 py-4 rounded-full shadow-[0_10px_40px_-10px_rgba(0,0,0,0.3)] border border-indigo-100 flex items-center gap-6 z-50 animate-in slide-in-from-bottom-10 fade-in duration-300">
+                            <div className="flex items-center gap-3">
+                              <div className="h-10 w-10 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-black text-lg">
+                                {selectedClients.size}
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="text-sm font-black text-slate-900">Clientes Selecionados</span>
+                                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Prontos para envio</span>
+                              </div>
+                            </div>
+                            <div className="h-10 w-px bg-slate-200"></div>
+                            <div className="flex items-center gap-3">
+                              <Button
+                                variant="ghost"
+                                onClick={() => setSelectedClients(new Set())}
+                                className="font-bold text-slate-500 hover:text-slate-700"
+                              >
+                                Cancelar
+                              </Button>
+                              <Button
+                                onClick={() => setShowBulkMessageModal(true)}
+                                className="bg-emerald-500 hover:bg-emerald-600 text-white font-black uppercase tracking-widest gap-2 shadow-lg shadow-emerald-500/20"
+                              >
+                                <Zap className="h-4 w-4 fill-white" /> Disparo em Massa
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Modal Nova Cota */}
+                        <BulkWhatsAppModal
+                          open={showBulkMessageModal}
+                          onOpenChange={setShowBulkMessageModal}
+                          selectedClients={clientes.filter(c => selectedClients.has(c.id))}
+                          organizacaoId={profile?.organizacao_id}
+                          onComplete={() => {
+                            setShowBulkMessageModal(false);
+                            setSelectedClients(new Set());
+                          }}
+                        />
+
+                        <Dialog open={!!newCotaCliente} onOpenChange={(open) => { if (!open) setNewCotaCliente(null); }}>
+                          <DialogContent className="max-w-sm">
+                            <DialogHeader>
+                              <DialogTitle className="flex items-center gap-2">
+                                <Plus className="h-5 w-5 text-indigo-500" />
+                                Nova Cota — {newCotaCliente?.nome}
+                              </DialogTitle>
+                              <DialogDescription className="text-xs text-slate-500">
+                                Os dados do cliente ({newCotaCliente?.administradora}) serão mantidos. Preencha apenas os dados do novo contrato.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-3 py-2">
+                              <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                  <label className="text-[10px] font-black uppercase text-slate-500">Grupo</label>
+                                  <Input placeholder="ex: 1561" value={newCotaForm.grupo} onChange={e => setNewCotaForm(p => ({ ...p, grupo: e.target.value }))} className="h-9 font-bold mt-1" />
+                                </div>
+                                <div>
+                                  <label className="text-[10px] font-black uppercase text-slate-500">Cota</label>
+                                  <Input placeholder="ex: 0617" value={newCotaForm.cota} onChange={e => setNewCotaForm(p => ({ ...p, cota: e.target.value }))} className="h-9 font-bold mt-1" />
+                                </div>
+                              </div>
+                              <div>
+                                <label className="text-[10px] font-black uppercase text-slate-500">Crédito (R$)</label>
+                                <Input type="number" placeholder="ex: 106000" value={newCotaForm.valor_credito} onChange={e => setNewCotaForm(p => ({ ...p, valor_credito: e.target.value }))} className="h-9 font-bold mt-1" />
+                              </div>
+                              <div>
+                                <label className="text-[10px] font-black uppercase text-slate-500">Data de Adesão / Fechamento</label>
+                                <Input type="date" value={newCotaForm.data_adesao} onChange={e => setNewCotaForm(p => ({ ...p, data_adesao: e.target.value }))} className="h-9 font-bold mt-1" />
+                              </div>
+                            </div>
+                            <div className="flex gap-2 pt-2">
+                              <Button variant="outline" className="flex-1" onClick={() => setNewCotaCliente(null)}>Cancelar</Button>
+                              <Button
+                                className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-black"
+                                disabled={savingNewCota || !newCotaForm.grupo || !newCotaForm.cota}
+                                onClick={handleAddNovaCota}
+                              >
+                                {savingNewCota ? <RefreshCw className="h-4 w-4 animate-spin" /> : "Salvar Nova Cota"}
+                              </Button>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+
+                        <Dialog open={!!manualContemplationClient} onOpenChange={(open) => { if (!open) setManualContemplationClient(null); }}>
+                          <DialogContent className="max-w-sm text-center p-8 bg-gradient-to-br from-amber-400 to-amber-600 border-none rounded-3xl shadow-2xl">
+                            <DialogHeader>
+                              <DialogTitle className="sr-only">Cliente Contemplado</DialogTitle>
+                            </DialogHeader>
+                            <Trophy className="h-20 w-20 mx-auto text-white drop-shadow-md mb-4 animate-bounce" />
+                            <h2 className="text-3xl font-black text-white uppercase tracking-wider mb-2 drop-shadow-md">
+                              Contemplado!
+                            </h2>
+                            <p className="text-amber-100 font-bold mb-4">
+                              {manualContemplationClient?.nome}
+                            </p>
+                            <p className="text-sm text-amber-100 bg-black/10 rounded-lg px-4 py-2 inline-block font-black mt-2">
+                              G: {manualContemplationClient?.grupo} / C: {manualContemplationClient?.cota}
+                            </p>
+                            <Button
+                              className="w-full mt-6 bg-white text-amber-600 hover:bg-amber-50 font-black uppercase tracking-widest h-12 rounded-xl"
+                              onClick={() => setManualContemplationClient(null)}
+                            >
+                              Incrível!
+                            </Button>
+                          </DialogContent>
+                        </Dialog>
+
+                        <HistoricoModal
+                          lead={selectedLeadForHistory}
+                          onClose={() => {
+                            setSelectedLeadForHistory(null);
+                            // Atualiza para garantir que se um lance foi incluído, o botão fique verde
+                            fetchClientes();
+                          }}
+                        />
+
+                        <Dialog open={showContemplations} onOpenChange={setShowContemplations}>
+                          <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col">
+                            <DialogHeader>
+                              <DialogTitle className="flex items-center gap-2">
+                                <Trophy className="h-5 w-5 text-amber-500" />
+                                Cotas Contempladas — Grupo {selectedGrupo}
+                              </DialogTitle>
+                              <DialogDescription className="text-xs text-slate-500">
+                                {cotasContempladas.length} cota(s) registrada(s). Digite o número e pressione Enter ou clique em Incluir.
+                              </DialogDescription>
+                            </DialogHeader>
+
+                            {/* Input fixo — sempre visível */}
+                            <div className="flex gap-2 pt-2 pb-3 border-b border-slate-100 shrink-0">
+                              <Input
+                                placeholder="Nº da cota contemplada..."
+                                value={newCota}
+                                onChange={e => setNewCota(e.target.value)}
+                                onKeyDown={e => e.key === "Enter" && handleAddContemplation()}
+                                className="h-11 text-base font-bold"
+                                autoFocus
+                              />
+                              <Button
+                                onClick={handleAddContemplation}
+                                disabled={!newCota.trim()}
+                                className="h-11 px-6 font-black bg-amber-500 hover:bg-amber-600 text-white shrink-0"
+                              >
+                                <Plus className="h-4 w-4 mr-1" /> Incluir
+                              </Button>
+                            </div>
+
+                            {/* Grade de cotas com scroll independente */}
+                            <div className="flex-1 overflow-y-auto pr-1">
+                              {loadingContemplations ? (
+                                <div className="flex items-center justify-center py-10 text-slate-400 text-sm animate-pulse">
+                                  Carregando cotas...
+                                </div>
+                              ) : cotasContempladas.length === 0 ? (
+                                <div className="flex flex-col items-center justify-center py-10 text-slate-400 gap-2">
+                                  <Trophy className="h-8 w-8 opacity-20" />
+                                  <p className="text-sm font-medium">Nenhuma cota contemplada registrada.</p>
+                                </div>
+                              ) : (
+                                <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2 py-3">
+                                  {cotasContempladas.map(c => (
+                                    <div
+                                      key={c.id}
+                                      className="group relative aspect-square bg-amber-50 border border-amber-100 rounded-xl flex items-center justify-center font-black text-sm text-amber-800 hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition-all cursor-default"
+                                    >
+                                      {c.cota}
+                                      <button
+                                        onClick={() => handleDeleteContemplation(c.id)}
+                                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
+                                        title="Excluir cota"
+                                      >
+                                        <Trash2 className="h-2.5 w-2.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                      </div>
 
       {/* Vertical Scroll Controls - Facilitated Methodology (Desktop Only) */ }
-                <div className="hidden lg:flex absolute right-4 bottom-4 flex flex-col gap-2 opacity-70 hover:opacity-100 transition-opacity z-20">
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    className="h-10 w-10 rounded-full shadow-2xl bg-white/95 border-2 border-primary/20 text-primary hover:bg-primary hover:text-white transition-all"
-                    onClick={() => {
-                      const container = document.getElementById('carteira-main-container');
-                      container?.scrollBy({ top: -400, behavior: 'smooth' });
-                    }}
-                  >
-                    <ChevronUp className="h-6 w-6" />
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    className="h-10 w-10 rounded-full shadow-2xl bg-white/95 border-2 border-primary/20 text-primary hover:bg-primary hover:text-white transition-all"
-                    onClick={() => {
-                      const container = document.getElementById('carteira-main-container');
-                      container?.scrollBy({ top: 400, behavior: 'smooth' });
-                    }}
-                  >
-                    <ChevronDown className="h-6 w-6" />
-                  </Button>
-                </div>
+                    <div className="hidden lg:flex absolute right-4 bottom-4 flex flex-col gap-2 opacity-70 hover:opacity-100 transition-opacity z-20">
+                      <Button
+                        variant="secondary"
+                        size="icon"
+                        className="h-10 w-10 rounded-full shadow-2xl bg-white/95 border-2 border-primary/20 text-primary hover:bg-primary hover:text-white transition-all"
+                        onClick={() => {
+                          const container = document.getElementById('carteira-main-container');
+                          container?.scrollBy({ top: -400, behavior: 'smooth' });
+                        }}
+                      >
+                        <ChevronUp className="h-6 w-6" />
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="icon"
+                        className="h-10 w-10 rounded-full shadow-2xl bg-white/95 border-2 border-primary/20 text-primary hover:bg-primary hover:text-white transition-all"
+                        onClick={() => {
+                          const container = document.getElementById('carteira-main-container');
+                          container?.scrollBy({ top: 400, behavior: 'smooth' });
+                        }}
+                      >
+                        <ChevronDown className="h-6 w-6" />
+                      </Button>
+                    </div>
     </div>
         );
 }

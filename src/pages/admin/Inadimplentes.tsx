@@ -139,6 +139,7 @@ export default function Inadimplentes() {
   const [editingStage, setEditingStage] = useState<string | null>(null);
   const [disparando, setDisparando] = useState(false);
   const [excluindoTodos, setExcluindoTodos] = useState(false);
+  const [showCanceladosOnly, setShowCanceladosOnly] = useState(false);
 
   // Executa auditoria 1 a 1 no Portal Magalu (Atendimento > Posição do Consorciado > Emissão de Cobrança)
   const handleExecutarAuditoriaMagalu = async () => {
@@ -1164,6 +1165,19 @@ export default function Inadimplentes() {
           </button>
         </div>
 
+        <button
+          type="button"
+          onClick={() => setShowCanceladosOnly((prev) => !prev)}
+          className={`h-12 px-4 rounded-xl border text-[10px] font-black uppercase tracking-wider flex items-center gap-2 transition-all shrink-0 ${
+            showCanceladosOnly
+              ? "bg-red-700 text-white border-red-800 shadow-lg shadow-red-700/20"
+              : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
+          }`}
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+          <span>Lixeira: Cancelados ({data.filter(d => d.status === "cancelado").length})</span>
+        </button>
+
         <Tabs value={administradoraFilter} onValueChange={setAdministradoraFilter} className="shrink-0 w-full lg:w-auto">
           <TabsList className="h-12 bg-white border border-slate-100 p-1 rounded-xl w-full">
             <TabsTrigger value="todos" className="text-[10px] font-black uppercase tracking-tighter px-4">Todos</TabsTrigger>
@@ -1183,8 +1197,8 @@ export default function Inadimplentes() {
           ref={kanbanRef}
           className="flex overflow-x-auto pb-6 no-scrollbar min-h-[600px] gap-4"
         >
-          {DEFAULT_COLUMNS.map((col, i) => {
-            if (isMobile && i !== mobileColIdx) return null;
+          {DEFAULT_COLUMNS.filter(col => !showCanceladosOnly || col.id === "cancelado").map((col, i) => {
+            if (!showCanceladosOnly && isMobile && i !== mobileColIdx) return null;
             const items = getColumnItems(col.id);
             const colLabel = columnLabels[col.id as keyof typeof columnLabels];
             const colTotal = items.reduce((s, item) => s + (item.valor_parcela * item.parcelas_atrasadas), 0);
