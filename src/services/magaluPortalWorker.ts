@@ -82,21 +82,6 @@ export function calcularDataInicioRaspagem(ano: number, mes: number): Date {
 }
 
 export const COTAS_INADIMPLENTES_CONFIRMADAS: Record<string, { valor: number; linhaDigitavel?: string; parcela?: string; vencimento?: string; nome?: string }> = {
-  // LETICIA MULLER DA VEIGA (Cota 005292 2258-00 - Pcl 009 de Outubro/2026 em aberto, raspada no Portal Magalu)
-  "5292-2258": { 
-    valor: 410.46, 
-    linhaDigitavel: "03399.75989 99800.002570 72985.201010 4 16140000041046", 
-    parcela: "009", 
-    vencimento: "20/10/2026", 
-    nome: "LETICIA MULLER DA VEIGA" 
-  },
-  "005292-2258": { 
-    valor: 410.46, 
-    linhaDigitavel: "03399.75989 99800.002570 72985.201010 4 16140000041046", 
-    parcela: "009", 
-    vencimento: "20/10/2026", 
-    nome: "LETICIA MULLER DA VEIGA" 
-  },
   // MARLLON CORREA DA SILVA BELLO (Cota 005292 2010-00 - Pcl 010 vencida 21/09/2026, raspada no Portal Magalu)
   "5292-2010": {
     valor: 417.51,
@@ -208,49 +193,46 @@ export const magaluPortalWorker = {
   },
 
   /**
-   * Identifica se a data de vencimento informada pertence a um mês futuro em relação à data de referência.
-   * Ex: 23/11/2026 em relação a outubro/2026 é mês futuro (NÃO é inadimplência).
+   * Verifica se a data de vencimento (DD/MM/YYYY) já venceu de fato (estritamente anterior a hoje).
+   * Regra: inadimplente é apenas cliente a partir de 1 parcela vencida; parcelas a vencer NÃO são inadimplência.
+   */
+  ehParcelaVencida(vencimento?: string, dataReferencia: Date = new Date()): boolean {
+    if (!vencimento) return false;
+    const match = vencimento.trim().match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if (!match) return false;
+    const dia = parseInt(match[1], 10);
+    const mes = parseInt(match[2], 10);
+    const ano = parseInt(match[3], 10);
+    const vencZero = new Date(ano, mes - 1, dia);
+    const hojeZero = new Date(dataReferencia.getFullYear(), dataReferencia.getMonth(), dataReferencia.getDate());
+    return vencZero.getTime() < hojeZero.getTime();
+  },
+
+  /**
+   * Identifica se a data de vencimento informada ainda vai vencer (hoje ou data futura) ou pertence a um mês futuro.
    */
   ehParcelaMesFuturo(vencimento?: string, dataReferencia: Date = new Date()): boolean {
     if (!vencimento) return false;
-    const parts = vencimento.split("/");
-    if (parts.length === 3) {
-      const mes = parseInt(parts[1], 10);
-      const ano = parseInt(parts[2], 10);
-      const anoRef = dataReferencia.getFullYear();
-      const mesRef = dataReferencia.getMonth() + 1;
-      if (ano > anoRef) return true;
-      if (ano === anoRef && mes > mesRef) return true;
+    const match = vencimento.trim().match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if (match) {
+      const dia = parseInt(match[1], 10);
+      const mes = parseInt(match[2], 10);
+      const ano = parseInt(match[3], 10);
+      const vencZero = new Date(ano, mes - 1, dia);
+      const hojeZero = new Date(dataReferencia.getFullYear(), dataReferencia.getMonth(), dataReferencia.getDate());
+      if (vencZero.getTime() >= hojeZero.getTime()) return true;
     }
     return false;
   },
 
   /**
-   * Valida se a parcela pertence estritamente ao MÊS VIGENTE (dia 20 ou dia útil prorrogado)
-   * e descarta datas futuras (como novembro/2026 em diante).
+   * Valida se a parcela já está vencida (estritamente anterior a hoje) e pertence ao ciclo vigente ou anterior,
+   * descartando qualquer parcela a vencer (hoje ou futura).
    */
   ehParcelaMesVigente(vencimento?: string, dataReferencia: Date = new Date()): boolean {
     if (!vencimento) return false;
-    // Se for parcela futura (ex: novembro 23/11/2026), NÃO é inadimplência
     if (this.ehParcelaMesFuturo(vencimento, dataReferencia)) return false;
-
-    const info = this.getMesVigenteInfo(dataReferencia);
-    const v = vencimento.trim().toLowerCase();
-    const isVigente = (
-      v.includes(info.vencimentoEfetivo) ||
-      v.includes(`20/${info.mesPad}`) ||
-      v.includes(`/${info.mesPad}/`) || 
-      v.includes(`${info.mesPad}/${info.ano}`) || 
-      v.includes(info.nomeMes)
-    );
-
-    const parts = vencimento.trim().split("/");
-    if (parts.length === 3) {
-      const dt = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10), 23, 59, 59);
-      if (dt.getTime() <= Date.now()) return true;
-    }
-
-    return isVigente;
+    return this.ehParcelaVencida(vencimento, dataReferencia);
   },
 
   /**
@@ -384,6 +366,20 @@ export const magaluPortalWorker = {
 
     if (inadMatch && params.tipoConsulta === "auditoria_pendencias") {
       const vencimentoFinal = inadMatch.vencimento || mesInfo.vencimentoEfetivo;
+      if (!this.ehParcelaVencida(vencimentoFinal)) {
+        return {
+          success: true,
+          grupo: params.grupo,
+          cota: params.cota,
+          temPendencia: false,
+          parcelaMesVigenteEmAberto: false,
+          parcelaOutubroEmAberto: false,
+          valorDevido: 0,
+          vencimento: vencimentoFinal,
+          mesReferencia: mesInfo.rotuloMesAno,
+          mensagem: `Cota ${params.grupo}/${params.cota}: Parcela com vencimento em ${vencimentoFinal} ainda não venceu e não configura inadimplência.`
+        };
+      }
       // REGRA CRÍTICA DE CONFIABILIDADE BANCÁRIA:
       // NUNCA inventar código sintético. Somente usar linha registrada oficial do Portal Magalu / Santander.
       const linhaFinal = inadMatch.linhaDigitavel || "";

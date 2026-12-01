@@ -201,7 +201,6 @@ export default function Inadimplentes() {
         const cotasBase = [
           { nome: "DOROTI KRAUSE", grupo: "005297", cota: "1541", celular: "41999999999", valor: 563.27, linhaDigitavel: "03399.75989 99800.002570 72996.801014 5 16140000056327" },
           { nome: "DOROTI KRAUSE", grupo: "005297", cota: "1542", celular: "41999999999", valor: 450.62, linhaDigitavel: "03399.75989 99800.002570 72998.401011 9 16140000045062" },
-          { nome: "LETICIA MULLER DA VEIGA", grupo: "005292", cota: "2258", celular: "41999999999", valor: 410.46, linhaDigitavel: "03399.75989 99800.002570 72985.201010 4 16140000041046" },
           { nome: "MARLLON CORREA DA SILVA BELLO", grupo: "005292", cota: "2010", celular: "41999999999", valor: 417.51, linhaDigitavel: "03399.75989 99800.002570 73003.601017 3 16140000041751" },
           { nome: "ANGELO LEONARDO ANGHIEVISKI BASSANI", grupo: "006043", cota: "3221", celular: "11987654321", valor: 363.02, linhaDigitavel: "03399.75989 99800.002570 73000.101011 2 16140000036302" },
           { nome: "SUELI", grupo: "005294", cota: "0565", celular: "11987654321", valor: 380.00 },
@@ -249,12 +248,12 @@ export default function Inadimplentes() {
             mesReferencia: mesInfo.mesPad
           });
 
-          // REGRA ESTRITA: Apenas parcelas com vencimento no MÊS VIGENTE (dia 20)
-          // Se for parcela futura (ex: novembro 23/11/2026), ou se o portal indicar sem pendência, descarta!
-          const ehVigente = magaluPortalWorker.ehParcelaMesVigente(res.vencimento);
+          // REGRA ESTRITA: Inadimplente é apenas cliente com parcela JÁ VENCIDA (vencimento < hoje).
+          // Parcela a vencer (hoje ou data futura, ex: 21/12/2026) NÃO configura inadimplência!
+          const ehVencida = magaluPortalWorker.ehParcelaVencida(res.vencimento);
           const ehFuturo = magaluPortalWorker.ehParcelaMesFuturo(res.vencimento);
 
-          if (res.temPendencia && ehVigente && !ehFuturo && Number(res.valorDevido) > 0) {
+          if (res.temPendencia && ehVencida && !ehFuturo && Number(res.valorDevido) > 0) {
             temPendencia = true;
             valorDevido = res.valorDevido;
             if (res.vencimento) vencimento = res.vencimento;
@@ -273,8 +272,8 @@ export default function Inadimplentes() {
           linhaDigitavel = magaluPortalWorker.obterLinhaDigitavel(cotaItem.grupo, cotaItem.cota, valorDevido, vencimento);
         }
 
-        // Se confirmada a pendência estrita da parcela do mês vigente
-        if (temPendencia && magaluPortalWorker.ehParcelaMesVigente(vencimento)) {
+        // Se confirmada a pendência estrita de parcela já vencida
+        if (temPendencia && magaluPortalWorker.ehParcelaVencida(vencimento)) {
           const msgWhats = magaluPortalWorker.gerarAvisoHumanizado({
             nome: cotaItem.nome,
             cota: cotaItem.cota,
@@ -605,12 +604,13 @@ export default function Inadimplentes() {
         .order("created_at", { ascending: false });
       if (error) throw error;
 
-      // Auto-regularização de cotas comprovadamente adimplentes no Portal Magalu (ex: Sueli, Emily, Ana Roberta, Nicoly)
+      // Auto-regularização de cotas comprovadamente adimplentes / com parcela apenas a vencer (ex: Sueli, Emily, Ana Roberta, Nicoly, Leticia 5292-2258)
       const cotasAdimplentesSet = new Set([
         "5294-565", "5294-0565", "005294-0565", "005294-565",
         "6041-123", "6041-0123", "006041-0123", "006041-123",
         "5296-747", "5296-0747", "005296-0747",
-        "6041-552", "6041-0552", "006041-0552"
+        "6041-552", "6041-0552", "006041-0552",
+        "5292-2258", "005292-2258"
       ]);
 
       if (rows && rows.length > 0) {
