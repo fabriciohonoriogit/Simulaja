@@ -26,7 +26,9 @@ import {
   Mail,
   RefreshCw,
   Send,
-  Check
+  Check,
+  Ban,
+  RotateCcw
 } from "lucide-react";
 import { WhatsAppIcon, TelegramIcon } from "@/components/SocialIcons";
 import { sendWhatsAppMessage, getWhatsAppWebUrl } from "@/services/evolutionApiService";
@@ -81,6 +83,7 @@ const DEFAULT_COLUMNS = [
   { id: "notificado", color: "from-amber-500 to-yellow-600", border: "border-t-amber-500", dot: "bg-amber-500" },
   { id: "negociando", color: "from-orange-500 to-orange-700", border: "border-t-orange-500", dot: "bg-orange-600" },
   { id: "regularizado", color: "from-emerald-500 to-teal-600", border: "border-t-emerald-500", dot: "bg-emerald-500" },
+  { id: "cancelado", color: "from-rose-700 to-red-900", border: "border-t-rose-700", dot: "bg-rose-700" },
 ];
 
 export default function Inadimplentes() {
@@ -124,11 +127,13 @@ export default function Inadimplentes() {
   });
   const [columnLabels, setColumnLabels] = useState(() => {
     const saved = localStorage.getItem("inadimplentes_column_labels");
-    return saved ? JSON.parse(saved) : {
+    return {
       em_atraso: "Em Atraso",
       notificado: "Notificado",
       negociando: "Negociando",
-      regularizado: "Regularizado"
+      regularizado: "Regularizado",
+      cancelado: "🗑️ Cancelados",
+      ...(saved ? JSON.parse(saved) : {}),
     };
   });
   const [editingStage, setEditingStage] = useState<string | null>(null);
@@ -537,7 +542,7 @@ export default function Inadimplentes() {
   };
 
   const handleDispararCobrancaPreventiva = async () => {
-    const devedores = data.filter(d => d.status !== 'regularizado' && d.celular);
+    const devedores = data.filter(d => d.status !== 'regularizado' && d.status !== 'cancelado' && d.celular);
     if (devedores.length === 0) {
       toast.error("Nenhum cliente com WhatsApp disponível para cobrança.");
       return;
@@ -714,12 +719,16 @@ export default function Inadimplentes() {
     const item = data.find(d => d.id === draggableId);
 
     // Perform optimistic the change
-    await handleKanbanDragEnd(result, data, setData, "inadimplentes", "🎉 Cliente regularizado!");
+    const dragSuccessMsg = newStatus === "cancelado"
+      ? "🗑️ Cliente movido para Cancelados!"
+      : newStatus === "regularizado"
+      ? "🎉 Cliente regularizado!"
+      : "✅ Status atualizado!";
+    await handleKanbanDragEnd(result, data, setData, "inadimplentes", dragSuccessMsg);
 
-    // Se mudou para regularizado, sincroniza com a carteira
-    if (newStatus === "regularizado" && item && profile?.organizacao_id) {
+    // Sincroniza status com a carteira (regularizado -> ativo, cancelado -> cancelado)
+    if ((newStatus === "regularizado" || newStatus === "cancelado") && item && profile?.organizacao_id) {
        try {
-         // Busca na carteira por grupo e cota (identificadores únicos no consórcio)
          const { data: carteiraItems, error: searchError } = await supabase
            .from("carteira")
            .select("id")
@@ -730,20 +739,64 @@ export default function Inadimplentes() {
          if (searchError) throw searchError;
 
          if (carteiraItems && carteiraItems.length > 0) {
-            // Atualiza o status na carteira para "ativo" em TODOS os registros encontrados
+            const targetCarteiraStatus = newStatus === "cancelado" ? "cancelado" : "ativo";
             const { error: updateError } = await supabase
               .from("carteira")
-              .update({ status: "ativo" })
+              .update({ status: targetCarteiraStatus })
               .in("id", carteiraItems.map(i => i.id));
 
             if (updateError) throw updateError;
             
-            toast.success(`Carteira de ${item.nome} regularizada! (${carteiraItems.length} registros)`);
+            toast.success(
+              newStatus === "cancelado"
+                ? `Carteira de ${item.nome} marcada como Cancelada!`
+                : `Carteira de ${item.nome} regularizada! (${carteiraItems.length} registros)`
+            );
          }
        } catch (e) {
          console.error("Erro ao sincronizar com carteira:", e);
          toast.error("Erro ao atualizar status na carteira");
        }
+    }
+  };
+
+  const handleMoveStatus = async (item: Inadimplente, newStatus: "cancelado" | "em_atraso", e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!profile?.organizacao_id) return;
+    if (newStatus === "cancelado" && !confirm(`Mover ${item.nome} (Grupo ${item.grupo} / Cota ${item.cota}) para a lixeira de Cancelados?`)) return;
+
+    try {
+      const { error } = await supabase
+        .from("inadimplentes")
+        .update({ status: newStatus })
+        .eq("id", item.id);
+      if (error) throw error;
+
+      setData(prev => prev.map(d => d.id === item.id ? { ...d, status: newStatus } : d));
+
+      const { data: carteiraItems } = await supabase
+        .from("carteira")
+        .select("id")
+        .eq("grupo", item.grupo)
+        .eq("cota", item.cota)
+        .eq("organizacao_id", profile.organizacao_id);
+
+      if (carteiraItems && carteiraItems.length > 0) {
+        const targetCarteiraStatus = newStatus === "cancelado" ? "cancelado" : "inadimplente";
+        await supabase
+          .from("carteira")
+          .update({ status: targetCarteiraStatus })
+          .in("id", carteiraItems.map(i => i.id));
+      }
+
+      toast.success(
+        newStatus === "cancelado"
+          ? `🗑️ ${item.nome} movido para Cancelados e atualizado na Carteira!`
+          : `♻️ ${item.nome} restaurado para Em Atraso!`
+      );
+    } catch (err) {
+      console.error("Erro ao mover status:", err);
+      toast.error("Erro ao atualizar status do cliente");
     }
   };
 
@@ -891,7 +944,7 @@ export default function Inadimplentes() {
       doc.text(`Gerado em: ${format(new Date(), "dd/MM/yyyy HH:mm")}`, 20, 30);
 
       let y = 45;
-      const debtors = data.filter(d => d.status !== 'regularizado');
+      const debtors = data.filter(d => d.status !== 'regularizado' && d.status !== 'cancelado');
       
       debtors.forEach((d, i) => {
         if (y > 270) { doc.addPage(); y = 20; }
@@ -906,8 +959,8 @@ export default function Inadimplentes() {
     }
   };
 
-  const totalEmAtraso = data.filter(d => d.status !== "regularizado").length;
-  const vlrAtraso = data.filter(d => d.status !== "regularizado").reduce((s, i) => s + (i.valor_parcela * i.parcelas_atrasadas), 0);
+  const totalEmAtraso = data.filter(d => d.status !== "regularizado" && d.status !== "cancelado").length;
+  const vlrAtraso = data.filter(d => d.status !== "regularizado" && d.status !== "cancelado").reduce((s, i) => s + (i.valor_parcela * i.parcelas_atrasadas), 0);
 
   if (loading) return <div className="p-20 text-center animate-pulse text-slate-400 font-bold uppercase tracking-widest">Sincronizando base de cobrança...</div>;
 
@@ -1273,10 +1326,27 @@ export default function Inadimplentes() {
                                        >
                                           <TelegramIcon className="h-4 w-4" />
                                        </button>
+                                       {item.status === "cancelado" ? (
+                                         <button
+                                           onClick={(e) => handleMoveStatus(item, "em_atraso", e)}
+                                           className="p-1.5 text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
+                                           title="Restaurar para Em Atraso"
+                                         >
+                                           <RotateCcw className="h-4 w-4" />
+                                         </button>
+                                       ) : (
+                                         <button
+                                           onClick={(e) => handleMoveStatus(item, "cancelado", e)}
+                                           className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                                           title="Mover para Lixeira / Cancelados"
+                                         >
+                                           <Ban className="h-4 w-4" />
+                                         </button>
+                                       )}
                                        <button 
                                           onClick={(e) => handleDelete(item.id, e)}
                                           className="p-1.5 text-rose-400 bg-rose-50 hover:bg-rose-100 hover:text-rose-600 rounded-lg transition-colors"
-                                          title="Excluir devedor"
+                                          title="Excluir permanentemente"
                                        >
                                           <Trash2 className="h-4 w-4" />
                                        </button>

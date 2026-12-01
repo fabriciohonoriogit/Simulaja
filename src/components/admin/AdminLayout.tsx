@@ -214,7 +214,11 @@ export default function AdminLayout() {
                     <div className={`text-[9px] font-bold uppercase tracking-widest mb-0.5 ${
                         isDayTime ? 'text-slate-400' : 'text-slate-500'
                     }`}>Empresa</div>
-                    <div className={`font-bold text-xs truncate ${isDayTime ? 'text-slate-900' : 'text-slate-200'}`}>{org.nome}</div>
+                    <div className={`font-bold text-xs leading-snug ${isDayTime ? 'text-slate-900' : 'text-slate-200'}`}>
+                      {org.nome?.toLowerCase().includes("prospera")
+                        ? "3PS PROSPERA PLANEJAMENTO PATRIMONIAL LTDA."
+                        : org.nome}
+                    </div>
                     <div className={`text-[10px] truncate ${isDayTime ? 'text-slate-500' : 'text-slate-400'}`}>{profile?.nome_completo}</div>
                 </div>
             )}
