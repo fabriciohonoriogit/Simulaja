@@ -1,11 +1,20 @@
 import { Facebook, Instagram, Linkedin, Phone, Sparkles, ShieldCheck, Lock, ExternalLink } from "lucide-react";
+import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 import magaluLogo from "@/assets/logo-consorcio-magalu-transparent.png";
 
 const WHATSAPP_NUMBER = "5541997925357";
 
 const Footer = () => {
+  const isFestive = ["natal", "virada"].includes(getActiveCampaignTheme().id);
+
   return (
-    <footer className="py-14 px-4 sm:px-6 bg-[#FAF9F5] text-slate-700 border-t border-slate-200">
+    <footer
+      className={`py-14 px-4 sm:px-6 border-t ${
+        isFestive
+          ? "bg-[#0B2E26] text-slate-100 border-amber-400/20"
+          : "bg-[#FAF9F5] text-slate-700 border-slate-200"
+      }`}
+    >
       <div className="max-w-7xl mx-auto">
         
         {/* PARCERIA OFICIAL E CHANCELA DE AUTORIDADE COM LOGOS OFICIAIS */}
@@ -68,23 +77,23 @@ const Footer = () => {
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-lg font-black tracking-tight text-slate-900">O ESPECIALISTA CONSÓRCIO</h3>
-                <p className="text-[10px] text-[#0086FF] font-extrabold tracking-widest uppercase">PLANEJAMENTO & CONSULTORIA</p>
+                <h3 className={`text-lg font-black tracking-tight ${isFestive ? "text-white" : "text-slate-900"}`}>O ESPECIALISTA CONSÓRCIO</h3>
+                <p className={`text-[10px] font-extrabold tracking-widest uppercase ${isFestive ? "text-amber-300" : "text-[#0086FF]"}`}>PLANEJAMENTO & CONSULTORIA</p>
               </div>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed max-w-xs">
+            <p className={`text-xs leading-relaxed max-w-xs ${isFestive ? "text-slate-200" : "text-slate-600"}`}>
               Consultoria estratégica especializada em consórcios imobiliários, veículos e frotas com metodologia de parcelas reduzidas e inteligência de contemplação.
             </p>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[10px] text-[#0086FF] font-bold">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-amber-300 text-[10px] text-[#0050DC] font-bold">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#0050DC]" />
               <span>Garantia Consórcio Magalu</span>
             </div>
           </div>
 
           {/* Navigation Anchors */}
           <div className="space-y-3">
-            <h4 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Navegação</h4>
-            <ul className="space-y-2 text-xs font-medium text-slate-600">
+            <h4 className={`text-sm font-extrabold uppercase tracking-wider ${isFestive ? "text-amber-300" : "text-slate-900"}`}>Navegação</h4>
+            <ul className={`space-y-2 text-xs font-medium ${isFestive ? "text-slate-200" : "text-slate-600"}`}>
               <li>
                 <a href="#simulator" className="hover:text-[#0086FF] transition-colors">Simulador Inteligente</a>
               </li>
@@ -108,27 +117,27 @@ const Footer = () => {
 
           {/* Compliance & ABAC */}
           <div className="space-y-3">
-            <h4 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Regulatório & Transparência</h4>
-            <ul className="space-y-2 text-xs font-medium text-slate-600">
+            <h4 className={`text-sm font-extrabold uppercase tracking-wider ${isFestive ? "text-amber-300" : "text-slate-900"}`}>Regulatório & Transparência</h4>
+            <ul className={`space-y-2 text-xs font-medium ${isFestive ? "text-slate-200" : "text-slate-600"}`}>
               <li>
-                <a href="https://www.abac.org.br/para-voce" target="_blank" rel="noopener noreferrer" className="hover:text-[#0086FF] transition-colors flex items-center gap-1">
+                <a href="https://www.abac.org.br/para-voce" target="_blank" rel="noopener noreferrer" className={`transition-colors flex items-center gap-1 ${isFestive ? "hover:text-amber-300" : "hover:text-[#0086FF]"}`}>
                   <span>ABAC — Guia Oficial</span>
-                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                  <ExternalLink className="w-3 h-3 opacity-70" />
                 </a>
               </li>
               <li>
-                <a href="https://www.bcb.gov.br/estabilidadefinanceira/consorcios" target="_blank" rel="noopener noreferrer" className="hover:text-[#0086FF] transition-colors flex items-center gap-1">
+                <a href="https://www.bcb.gov.br/estabilidadefinanceira/consorcios" target="_blank" rel="noopener noreferrer" className={`transition-colors flex items-center gap-1 ${isFestive ? "hover:text-amber-300" : "hover:text-[#0086FF]"}`}>
                   <span>Banco Central — Fiscalização</span>
-                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                  <ExternalLink className="w-3 h-3 opacity-70" />
                 </a>
               </li>
               <li>
-                <span className="text-slate-500 block text-[11px] pt-1">
+                <span className={`block text-[11px] pt-1 ${isFestive ? "text-slate-300" : "text-slate-500"}`}>
                   Lei Federal nº 11.795/2008 (Sistema de Consórcios)
                 </span>
               </li>
               <li>
-                <span className="text-slate-500 block text-[11px]">
+                <span className={`block text-[11px] ${isFestive ? "text-slate-300" : "text-slate-500"}`}>
                   Administradora: Consórcio Magalu Ltda.
                 </span>
               </li>
@@ -137,10 +146,10 @@ const Footer = () => {
 
           {/* Redes Sociais & Contato */}
           <div className="space-y-4">
-            <h4 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
+            <h4 className={`text-sm font-extrabold uppercase tracking-wider ${isFestive ? "text-amber-300" : "text-slate-900"}`}>
               Atendimento Consultivo
             </h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className={`text-xs leading-relaxed ${isFestive ? "text-slate-200" : "text-slate-600"}`}>
               Tire suas dúvidas ou solicite um estudo personalizado de contemplação:
             </p>
 
@@ -192,20 +201,20 @@ const Footer = () => {
         </div>
 
         {/* NOTA LGPD & SEGURANÇA */}
-        <div className="border-t border-slate-200 pt-6 pb-4 text-[11px] text-slate-500 leading-relaxed flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-[#0086FF] font-bold">
-            <Lock className="w-4 h-4 text-[#0086FF] shrink-0" />
+        <div className={`border-t pt-6 pb-4 text-[11px] leading-relaxed flex flex-col md:flex-row items-start md:items-center justify-between gap-3 ${isFestive ? "border-amber-400/20 text-slate-300" : "border-slate-200 text-slate-500"}`}>
+          <div className={`flex items-center gap-2 font-bold ${isFestive ? "text-amber-300" : "text-[#0086FF]"}`}>
+            <Lock className={`w-4 h-4 shrink-0 ${isFestive ? "text-amber-300" : "text-[#0086FF]"}`} />
             <span>Privacidade & LGPD:</span>
           </div>
-          <p className="flex-1 text-slate-500 text-[10.5px]">
+          <p className={`flex-1 text-[10.5px] ${isFestive ? "text-slate-200" : "text-slate-500"}`}>
             Seus dados cadastrais e de simulação são protegidos em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018). Não comercializamos suas informações com terceiros nem enviamos mensagens não autorizadas.
           </p>
         </div>
 
         {/* COPYRIGHT & CRÉDITOS */}
-        <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
-          <p>© {new Date().getFullYear()} O Especialista em Consórcio — <a href="https://www.oespecialistaconsorcio.com.br" target="_blank" rel="noopener noreferrer" className="text-[#0086FF] hover:underline font-bold">www.oespecialistaconsorcio.com.br</a></p>
-          <p className="font-bold text-slate-600 tracking-wider text-[11px]">PROSPERA PLANEJAMENTO & CONSULTORIA</p>
+        <div className={`border-t pt-6 flex flex-col sm:flex-row justify-between items-center text-xs gap-4 ${isFestive ? "border-amber-400/20 text-slate-200" : "border-slate-200 text-slate-500"}`}>
+          <p>© {new Date().getFullYear()} O Especialista em Consórcio — <a href="https://www.oespecialistaconsorcio.com.br" target="_blank" rel="noopener noreferrer" className={`hover:underline font-bold ${isFestive ? "text-amber-300" : "text-[#0086FF]"}`}>www.oespecialistaconsorcio.com.br</a></p>
+          <p className={`font-bold tracking-wider text-[11px] ${isFestive ? "text-amber-200" : "text-slate-600"}`}>PROSPERA PLANEJAMENTO & CONSULTORIA</p>
         </div>
       </div>
     </footer>

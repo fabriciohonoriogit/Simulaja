@@ -1,5 +1,6 @@
 import React from "react";
 import { CheckCircle2, ShieldCheck, Quote, Info } from "lucide-react";
+import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 
 const testimonials = [
   {
@@ -32,29 +33,32 @@ const testimonials = [
 ];
 
 const Testimonials = () => {
-  return (
-    <section className="py-14 sm:py-20 relative overflow-hidden border-b border-slate-200/80 bg-[#FAF9F5]" id="depoimentos">
-      {/* Luzes decorativas suaves */}
-      <div className="absolute top-10 right-10 w-[500px] h-[350px] bg-blue-100/30 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 left-10 w-[500px] h-[350px] bg-emerald-100/20 blur-3xl pointer-events-none" />
+  const isFestive = ["natal", "virada"].includes(getActiveCampaignTheme().id);
 
+  return (
+    <section
+      className={`py-14 sm:py-20 relative overflow-hidden border-b ${
+        isFestive ? "bg-[#0B2E26] border-amber-400/20 text-white" : "bg-[#FAF9F5] border-slate-200/80 text-slate-900"
+      }`}
+      id="depoimentos"
+    >
       <div className="container max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
 
         {/* Header da Seção */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-blue-200 text-[#0086FF] text-xs font-bold uppercase tracking-widest shadow-sm">
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-amber-300 text-[#0050DC] text-xs font-bold uppercase tracking-widest shadow-sm">
+            <CheckCircle2 className="w-4 h-4 text-[#0050DC]" />
             <span>Casos Reais de Sucesso</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
+          <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight ${isFestive ? "text-white" : "text-slate-900"}`}>
             Histórias de quem planejou e{" "}
-            <span className="text-[#0086FF]">
+            <span className={isFestive ? "text-amber-300" : "text-[#0086FF]"}>
               conquistou seu patrimônio
             </span>
           </h2>
 
-          <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
+          <p className={`text-sm sm:text-base leading-relaxed max-w-2xl mx-auto ${isFestive ? "text-slate-100" : "text-slate-600"}`}>
             Experiências reais de clientes que transformaram objetivos em conquistas concretas através de planejamento inteligente.
           </p>
         </div>

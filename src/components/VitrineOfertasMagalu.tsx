@@ -128,29 +128,31 @@ export function VitrineOfertasMagalu() {
     }
   };
 
-  return (
-    <section className="py-12 sm:py-16 relative overflow-hidden border-b border-slate-200/80 bg-[#FAF9F5]">
-      {/* Manchas decorativas suaves */}
-      <div className="absolute top-0 right-0 w-[500px] h-[300px] bg-gradient-to-bl from-blue-100/30 to-transparent pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[200px] bg-gradient-to-tr from-amber-100/30 to-transparent pointer-events-none" />
+  const isFestive = theme.id === "natal" || theme.id === "virada";
 
+  return (
+    <section
+      className={`py-12 sm:py-16 relative overflow-hidden border-b ${
+        isFestive ? "bg-[#0B2E26] border-amber-400/20 text-white" : "bg-[#FAF9F5] border-slate-200/80 text-slate-900"
+      }`}
+    >
       <div className="container max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* HEADER DA VITRINE COM APELO DE DESEJO */}
         <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-orange-200 text-orange-700 text-xs font-bold uppercase tracking-widest shadow-sm">
-            <Flame className="w-4 h-4 text-orange-500" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-amber-300 text-slate-900 text-xs font-bold uppercase tracking-widest shadow-sm">
+            <Flame className="w-4 h-4 text-amber-600" />
             <span>Cardápio de Oportunidades Magalu</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-slate-900 leading-tight">
+          <h2 className={`text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight ${isFestive ? "text-white" : "text-slate-900"}`}>
             Escolha o que você vai conquistar hoje{" "}
-            <span className="text-[#0086FF]">
+            <span className={isFestive ? "text-amber-300" : "text-[#0086FF]"}>
               com parcelas que cabem no bolso
             </span>
           </h2>
 
-          <p className="text-slate-600 text-sm sm:text-base font-medium max-w-2xl mx-auto leading-relaxed">
+          <p className={`text-sm sm:text-base font-medium max-w-2xl mx-auto leading-relaxed ${isFestive ? "text-slate-100" : "text-slate-600"}`}>
             Valores reais calculados com <strong>parcelas a partir de valores reduzidos</strong>. Toque em qualquer oferta para simular na hora:
           </p>
         </div>

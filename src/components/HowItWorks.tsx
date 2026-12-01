@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowRight, ShieldCheck, CheckCircle2, Award } from "lucide-react";
+import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 
 const steps = [
   {
@@ -36,29 +37,32 @@ const HowItWorks = () => {
     }
   };
 
-  return (
-    <section className="py-14 sm:py-20 relative overflow-hidden border-b border-slate-200/80 bg-[#FAF9F5]" id="como-funciona">
-      {/* Luzes decorativas sutis */}
-      <div className="absolute top-1/4 left-1/4 w-[500px] h-[350px] bg-blue-100/30 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[300px] bg-amber-100/25 blur-3xl pointer-events-none" />
+  const isFestive = ["natal", "virada"].includes(getActiveCampaignTheme().id);
 
+  return (
+    <section
+      className={`py-14 sm:py-20 relative overflow-hidden border-b ${
+        isFestive ? "bg-[#0B2E26] border-amber-400/20 text-white" : "bg-[#FAF9F5] border-slate-200/80 text-slate-900"
+      }`}
+      id="como-funciona"
+    >
       <div className="container max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         
         {/* Header da Seção */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold uppercase tracking-widest shadow-sm">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-amber-300 text-[#0050DC] text-xs font-bold uppercase tracking-widest shadow-sm">
+            <ShieldCheck className="w-4 h-4 text-[#0050DC]" />
             <span>Metodologia Consultiva & Transparente</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
+          <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight ${isFestive ? "text-white" : "text-slate-900"}`}>
             Como Funciona o{" "}
-            <span className="text-[#0086FF]">
+            <span className={isFestive ? "text-amber-300" : "text-[#0086FF]"}>
               Planejamento Estratégico
             </span>
           </h2>
 
-          <p className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
+          <p className={`text-base sm:text-lg leading-relaxed max-w-2xl mx-auto ${isFestive ? "text-slate-100" : "text-slate-600"}`}>
             Um processo consultivo e seguro em 4 etapas para transformar seu objetivo em conquista real com a garantia do Consórcio Magalu.
           </p>
         </div>
@@ -68,7 +72,7 @@ const HowItWorks = () => {
           {steps.map((step, idx) => (
             <div
               key={idx}
-              className="group relative bg-[#FFF8F0]/70 hover:bg-white rounded-3xl p-7 border border-orange-100/80 hover:border-[#0086FF]/40 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between"
+              className="group relative bg-white rounded-3xl p-7 border border-amber-300/60 hover:border-[#0050DC] shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between"
             >
               <div>
                 {/* Step Top Bar */}

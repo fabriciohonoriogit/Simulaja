@@ -36,7 +36,7 @@ export const NatalCampaignBanner: React.FC<NatalCampaignBannerProps> = ({
   if (compact) {
     return (
       <div
-        className={`w-full bg-[#0B1E4D] border-b-2 border-amber-400 text-white py-2 px-3 flex flex-wrap items-center justify-between gap-2 shadow-md ${className}`}
+        className={`w-full bg-[#071D18] border-b-2 border-amber-400 text-white py-2 px-3 flex flex-wrap items-center justify-between gap-2 shadow-md ${className}`}
       >
         <div className="flex items-center gap-2">
           <span className="flex h-2 w-2 relative">
@@ -71,7 +71,7 @@ export const NatalCampaignBanner: React.FC<NatalCampaignBannerProps> = ({
 
   return (
     <div
-      className={`w-full rounded-2xl relative overflow-hidden border-2 border-amber-400 bg-[#0B1E4D] text-white p-4 sm:p-5 shadow-lg ${className}`}
+      className={`w-full rounded-2xl relative overflow-hidden border-2 border-amber-400 bg-[#071D18] text-white p-4 sm:p-5 shadow-lg ${className}`}
     >
       <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3 text-center sm:text-left">

@@ -88,7 +88,13 @@ const Index = () => {
   const isFestiveCampaign = campaignTheme.id === "natal" || campaignTheme.id === "virada";
 
   return (
-    <main className="min-h-screen bg-[#FAF9F5] text-slate-800 selection:bg-blue-500/20 selection:text-blue-900">
+    <main
+      className={`min-h-screen selection:bg-amber-400/30 ${
+        isFestiveCampaign
+          ? "bg-[#0B2E26] text-white selection:text-amber-100"
+          : "bg-[#FAF9F5] text-slate-800 selection:text-blue-900"
+      }`}
+    >
       {isBlackFridayActive() && <BlackFridayBanner compact={true} className="sticky top-0 z-50" />}
       {!isBlackFridayActive() && isFestiveCampaign && (
         <NatalCampaignBanner compact={true} className="sticky top-0 z-50" />
