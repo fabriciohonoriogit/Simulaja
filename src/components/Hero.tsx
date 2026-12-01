@@ -127,7 +127,27 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
                 <span>{theme.badgeText}</span>
               </div>
 
-              {/* Headline com contraste máximo */}
+              {/* Headline com contraste máximo (dinâmica por segmento de anúncio se houver) */}
+              {(() => {
+                const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+                const seg = (params?.get("segmento") || "").toLowerCase();
+                const emp = params?.get("empresa") || "";
+                if (emp) {
+                  return (
+                    <div className="mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 border border-white/20 text-xs font-bold text-rose-100">
+                      <span>Simulação exclusiva para <strong>{emp}</strong></span>
+                    </div>
+                  );
+                }
+                if (seg === "pesados") {
+                  return (
+                    <div className="mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 border border-white/20 text-xs font-bold text-rose-100">
+                      <span>Especial Pesados &amp; Renovação de Frotas</span>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
               <h1
                 className={`text-3xl sm:text-4xl xl:text-5xl font-black tracking-tight leading-tight ${
                   isFestive ? "text-white" : "text-slate-900"

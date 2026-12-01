@@ -1405,9 +1405,17 @@ Crie uma abordagem de WhatsApp highly consultiva usando o método SRV (Sonho, Re
     userName = "Fabrício",
     selectedCore?: { id: string; name: string }
   ) {
+    const isTextOnlyStrategyMode = Boolean(
+      selectedCore && ["chatgpt", "claude", "groq"].includes(selectedCore.id)
+    );
+    if (isTextOnlyStrategyMode) {
+      context = `[MODO ESTRATÉGIA & PERGUNTAS POR ESCRITO - ${selectedCore?.name}]: Responda apenas por escrito, de forma clara e estruturada, para criação de estratégias ou perguntas de qualquer segmento (sem tags emocionais de voz). ${context}`;
+    }
+
     // 0. Ações Administrativas de Sincronização e Atualização do Simulador
     const lowerQ = question.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const isSimulatorSync =
+      !isTextOnlyStrategyMode &&
       (lowerQ.includes("atualiz") || lowerQ.includes("sincroniz") || lowerQ.includes("carreg") || lowerQ.includes("renov") || lowerQ.includes("recalibr")) &&
       (lowerQ.includes("simulador") || lowerQ.includes("credito") || lowerQ.includes("parcela") || lowerQ.includes("vaga") || lowerQ.includes("grupo"));
 
@@ -1419,7 +1427,7 @@ Crie uma abordagem de WhatsApp highly consultiva usando o método SRV (Sonho, Re
     }
 
     // 0.1 Cotações Oficiais com Crédito Numérico Específico
-    const isQuoteIntent = /(simul|cota|quanto fica|parcela|valor|50\/50|meia parcela|tabela|plano)/i.test(question);
+    const isQuoteIntent = !isTextOnlyStrategyMode && /(simul|cota|quanto fica|parcela|valor|50\/50|meia parcela|tabela|plano)/i.test(question);
     if (isQuoteIntent) {
       const conciseQuote = formatConciseBudgetQuote(question);
       if (conciseQuote) {

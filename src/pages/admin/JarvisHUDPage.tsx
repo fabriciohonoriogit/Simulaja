@@ -1146,9 +1146,11 @@ gn_prosperaplan@consorciomagalu.com.br`;
     if (!customCommand) setCommand("");
 
     const lowerPrompt = textToRun.toLowerCase();
+    const isTextOnlyStrategyMode = ["chatgpt", "claude", "groq"].includes(selectedCore.id);
 
     // INTERCEPTADOR DO HARVEY AUTONOMOUS SDR ENGINE (5 SUBAGENTES)
     if (
+      !isTextOnlyStrategyMode && (
       lowerPrompt.includes("harvey") ||
       lowerPrompt.includes("ciclo completo") ||
       lowerPrompt.includes("ciclo de negociação") ||
@@ -1158,6 +1160,7 @@ gn_prosperaplan@consorciomagalu.com.br`;
       lowerPrompt.includes("stop-on-reply") ||
       lowerPrompt.includes("autonomo de vendas") ||
       lowerPrompt.includes("autônomo de vendas")
+      )
     ) {
       setIsHarveyModalOpen(true);
       const harveyReply = `Com certeza, Fabrício! Inicializei o Cockpit do Harvey Autonomous SDR Engine com os 5 subagentes autônomos (Scout, Writer, Sender, Handler e Analyst) e circuito Stop-on-Reply pronto para disparar e negociar em lote de 10 a 20 leads.`;
@@ -1180,6 +1183,7 @@ gn_prosperaplan@consorciomagalu.com.br`;
 
     // INTERCEPTADOR DE PROSPECÇÃO PARA GOOGLE MAPS, WHATSAPP OU EMAIL VIA CAMPO DE ESCRITA
     if (
+      !isTextOnlyStrategyMode && (
       lowerPrompt.includes("google maps") ||
       lowerPrompt.includes("google map") ||
       lowerPrompt.includes("maps") ||
@@ -1190,6 +1194,7 @@ gn_prosperaplan@consorciomagalu.com.br`;
       lowerPrompt.includes("disparar whatsapp") ||
       lowerPrompt.includes("disparar email") ||
       lowerPrompt.includes("disparar e-mail")
+      )
     ) {
       const isGoogleMaps =
         lowerPrompt.includes("maps") ||
@@ -1369,7 +1374,9 @@ gn_prosperaplan@consorciomagalu.com.br`;
     try {
       const aiResult = await aiService.askAssistant(
         textToRun,
-        `Painel Jarvis HUD Executivo - Assistente de Vendas e Consórcios. ${fileToSend ? `[ARQUIVO ANEXADO PELO GESTOR: ${fileToSend.name} (${fileToSend.type})]` : ""}`,
+        isTextOnlyStrategyMode
+          ? `Modo Estratégia & Perguntas por Escrito (${selectedCore.name}). Responda apenas em texto estruturado para qualquer segmento solicitado pelo usuário, sem executar ações automáticas.`
+          : `Painel Jarvis HUD Executivo - Assistente de Vendas e Consórcios. ${fileToSend ? `[ARQUIVO ANEXADO PELO GESTOR: ${fileToSend.name} (${fileToSend.type})]` : ""}`,
         "Fabrício",
         chatHistory,
         fileToSend?.base64Data,
@@ -1399,7 +1406,9 @@ gn_prosperaplan@consorciomagalu.com.br`;
         ...prev,
       ]);
       setLastJarvisReply(cleanReplyForFeed);
-      speakResponse(responseText);
+      if (!isTextOnlyStrategyMode) {
+        speakResponse(responseText);
+      }
     } catch (e: any) {
       const fallbackMsg = `Olá, Fabrício! Tive uma oscilação momentânea na conexão, mas estou pronto. Como posso lhe ajudar?`;
       const cleanFallback = stripEmotionTags(fallbackMsg);
@@ -1408,7 +1417,9 @@ gn_prosperaplan@consorciomagalu.com.br`;
         ...prev,
       ]);
       setLastJarvisReply(cleanFallback);
-      speakResponse(fallbackMsg);
+      if (!isTextOnlyStrategyMode) {
+        speakResponse(fallbackMsg);
+      }
       setOrbState("idle");
     } finally {
       setIsProcessing(false);

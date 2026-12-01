@@ -452,6 +452,14 @@ export function useFunil() {
 
     if (newStatus === "fechado" || newStatus === "venda_fechada") {
       triggerCelebration({ ...lead, status: newStatus, status_updated_at: finalStatusUpdatedAt });
+      import("@/utils/adTracking").then(({ trackPurchaseConversion }) => {
+        trackPurchaseConversion({
+          value: Number(lead.valor_credito) || 0,
+          category: lead.tipo_consorcio || "consorcio",
+          campaign: lead.origem || "crm_funil",
+          leadId: lead.id,
+        });
+      }).catch(() => {});
     }
     
     const statusLabel = COLUMNS.find(c => c.id === newStatus)?.label || newStatus;

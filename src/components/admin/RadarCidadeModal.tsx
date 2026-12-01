@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { buildPersonalizedSimulatorUrl } from "@/utils/adTracking";
 import {
   Dialog,
   DialogContent,
@@ -250,9 +251,22 @@ export function RadarCidadeModal({
   };
 
   const handleWhatsAppSend = (p: RadarLocalProspect) => {
+    const segLower = (p.segmento || "").toLowerCase();
+    const cat = segLower.includes("pesado") || segLower.includes("frota") || segLower.includes("caminh")
+      ? "pesados"
+      : segLower.includes("im")
+      ? "imovel"
+      : "veiculo";
+    const simLink = buildPersonalizedSimulatorUrl({
+      empresa: p.nomeFantasia,
+      categoria: cat,
+      credito: p.valorCredito,
+      origem: "radar_cidade",
+      campanha: p.cidade,
+    });
     const primeiroNome = p.decisorPrincipal.split(" ")[0];
-    const saudacao = `Olá ${primeiroNome}, tudo bem? Sou o Fabrício da Prospera Planejamento / Consórcio Magalu.`;
-    const mensagem = `${saudacao}\n\nVi a atuação de destaque da ${p.nomeFantasia} em ${p.cidade} e preparei um estudo estratégico de expansão sem juros bancários.\n\nSimulamos para sua empresa uma carta de R$ ${p.valorCredito.toLocaleString("pt-BR")},00 com Meia Parcela de R$ ${p.parcela5050.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} até a contemplação e lance embutido de ${p.lanceEmbutidoPct}%.\n\nPodemos falar 2 minutinhos hoje para eu lhe apresentar os números?`;
+    const saudacao = `Olá ${primeiroNome}, tudo bem? Sou o Fabrício da 3PS Prospera Planejamento Patrimonial / Consórcio Magalu.`;
+    const mensagem = `${saudacao}\n\nVi a atuação de destaque da ${p.nomeFantasia} em ${p.cidade} e preparei um estudo estratégico de expansão sem juros bancários.\n\nSimulamos para sua empresa uma carta de R$ ${p.valorCredito.toLocaleString("pt-BR")},00 com Meia Parcela de R$ ${p.parcela5050.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} até a contemplação e lance embutido de ${p.lanceEmbutidoPct}%.\n\nVeja os números da sua empresa aqui:\n${simLink}\n\nPodemos falar 2 minutinhos hoje para eu lhe apresentar os números?`;
 
     const encoded = encodeURIComponent(mensagem);
     const cleanPhone = p.telefone.replace(/\D/g, "");

@@ -774,6 +774,58 @@ export default function Dashboard() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-base sm:text-sm flex items-center gap-2">
+                <Target className="h-4 w-4 text-primary" /> ROI de Tráfego Pago &amp; Origens (UTMs)
+              </CardTitle>
+              <Badge variant="outline" className="text-[9px] uppercase font-bold">Conversão por Canal</Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-2">
+            {(() => {
+              const origemMap = new Map<string, { total: number; volume: number; fechados: number }>();
+              leads.forEach((l) => {
+                const key = (l.origem || "Simulador Direto").trim();
+                const cur = origemMap.get(key) || { total: 0, volume: 0, fechados: 0 };
+                cur.total += 1;
+                cur.volume += Number(l.valor_credito) || 0;
+                if (l.status === "fechado" || l.status === "venda_fechada") cur.fechados += 1;
+                origemMap.set(key, cur);
+              });
+              const rows = Array.from(origemMap.entries())
+                .sort((a, b) => b[1].total - a[1].total)
+                .slice(0, 6);
+              if (rows.length === 0) {
+                return <p className="text-xs text-muted-foreground py-3">Nenhuma origem registrada ainda.</p>;
+              }
+              return (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {rows.map(([origem, stats]) => {
+                    const conv = stats.total > 0 ? Math.round((stats.fechados / stats.total) * 100) : 0;
+                    return (
+                      <div key={origem} className="p-3 rounded-xl border bg-muted/30 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-black truncate text-foreground">{origem}</p>
+                          <p className="text-[10px] text-muted-foreground mt-0.5">
+                            {stats.total} lead(s) · {formatCurrency(stats.volume)}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <span className="inline-block text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                            {stats.fechados} fechado(s) ({conv}%)
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-3 shadow-sm border-border">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base sm:text-sm flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-primary" /> Performance Semanal
               </CardTitle>
               <Badge variant="outline" className="text-[9px] uppercase font-bold">7 dias</Badge>

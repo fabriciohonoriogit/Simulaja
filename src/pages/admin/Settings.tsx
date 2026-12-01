@@ -28,6 +28,7 @@ import {
   WhatsAppMode 
 } from "@/services/evolutionApiService";
 import { QRCodeSVG } from "qrcode.react";
+import { getAdTrackingConfig, saveAdTrackingConfig } from "@/utils/adTracking";
 
 const ROLES = [
   { value: "admin", label: "Administrador" },
@@ -71,6 +72,9 @@ export default function Settings() {
   const [wahaQrCodeImg, setWahaQrCodeImg] = useState<string | null>(null);
   const [wahaPairingPhone, setWahaPairingPhone] = useState("");
   const [wahaPairingCode, setWahaPairingCode] = useState<string | null>(null);
+  const [metaPixelId, setMetaPixelId] = useState("");
+  const [googleTagId, setGoogleTagId] = useState("");
+  const [googleAdsLabel, setGoogleAdsLabel] = useState("");
 
   useEffect(() => {
     const cfg = getEvolutionConfig();
@@ -82,6 +86,10 @@ export default function Settings() {
     setWahaKey(wahaCfg.apiKey);
     setWahaSession(wahaCfg.sessionName || "default");
     setWaMode(getWhatsAppMode());
+    const adCfg = getAdTrackingConfig();
+    setMetaPixelId(adCfg.metaPixelId);
+    setGoogleTagId(adCfg.googleTagId);
+    setGoogleAdsLabel(adCfg.googleAdsLabel);
   }, []);
 
   const handleModeChange = (mode: WhatsAppMode) => {
@@ -1350,6 +1358,70 @@ export default function Settings() {
                   <div className="bg-amber-50 text-amber-800 p-3 rounded-lg text-xs border border-amber-200">
                     <p className="font-bold mb-1">Campos suportados no JSON:</p>
                     <code className="bg-amber-100 px-1.5 py-0.5 rounded text-amber-900">nome</code>, <code className="bg-amber-100 px-1.5 py-0.5 rounded text-amber-900">telefone</code>, <code className="bg-amber-100 px-1.5 py-0.5 rounded text-amber-900">email</code>, <code className="bg-amber-100 px-1.5 py-0.5 rounded text-amber-900">origem</code>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Tráfego Pago: Meta Pixel & Google Tag */}
+            {isAdmin && (
+              <Card className="border-none shadow-lg rounded-2xl overflow-hidden lg:col-span-2">
+                <CardHeader className="bg-gradient-to-r from-[#0B2E26] to-slate-900 text-white p-6">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-rose-500/20 rounded-xl"><ExternalLink className="h-5 w-5 text-rose-200" /></div>
+                    <div>
+                      <CardTitle className="text-base font-bold">Tráfego Pago (Meta Pixel & Google Tag)</CardTitle>
+                      <CardDescription className="text-slate-300 text-xs">Rastreie simulações (Lead) e vendas fechadas (Purchase) automaticamente</CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-6 space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold text-slate-700">Meta Pixel ID (Facebook/Instagram)</Label>
+                      <Input
+                        placeholder="Ex: 123456789012345"
+                        value={metaPixelId}
+                        onChange={(e) => setMetaPixelId(e.target.value)}
+                        className="font-mono text-xs"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold text-slate-700">Google Tag / GA4 / Ads ID</Label>
+                      <Input
+                        placeholder="Ex: G-XXXXXXXXXX ou AW-XXXX"
+                        value={googleTagId}
+                        onChange={(e) => setGoogleTagId(e.target.value)}
+                        className="font-mono text-xs"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold text-slate-700">Google Ads Conversion Label (opcional)</Label>
+                      <Input
+                        placeholder="Ex: AbCdEfGhIjKlMnOp"
+                        value={googleAdsLabel}
+                        onChange={(e) => setGoogleAdsLabel(e.target.value)}
+                        className="font-mono text-xs"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <p className="text-[11px] text-slate-500">
+                      Dica: use <code className="bg-slate-100 px-1.5 py-0.5 rounded font-mono">?segmento=pesados&utm_source=meta_ads</code> nos links dos seus anúncios.
+                    </p>
+                    <Button
+                      onClick={() => {
+                        saveAdTrackingConfig({
+                          metaPixelId: metaPixelId.trim(),
+                          googleTagId: googleTagId.trim(),
+                          googleAdsLabel: googleAdsLabel.trim(),
+                        });
+                        toast({ title: "Rastreamento Salvo!", description: "Meta Pixel e Google Tag configurados com sucesso." });
+                      }}
+                      className="bg-[#0B2E26] hover:bg-[#071D18] text-white font-bold text-xs"
+                    >
+                      Salvar IDs de Tráfego Pago
+                    </Button>
                   </div>
                 </CardContent>
               </Card>

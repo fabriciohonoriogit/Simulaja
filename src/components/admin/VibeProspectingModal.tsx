@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { buildPersonalizedSimulatorUrl } from "@/utils/adTracking";
 import {
   Dialog,
   DialogContent,
@@ -181,8 +182,21 @@ export function VibeProspectingModal({
   };
 
   const handleWhatsAppQuickSend = (p: VibeProspect) => {
-    const saudacao = `Olá ${p.nome.split(" ")[0]}, tudo bem? Sou o Fabrício da Prospera Planejamento / Consórcio Magalu.`;
-    const mensagem = `${saudacao}\n\nVi a atuação de destaque da ${p.empresa} em ${p.cidade} e preparei um estudo estratégico para crédito de R$ ${p.valorCredito.toLocaleString("pt-BR")},00 com Meia Parcela reduzida de R$ ${p.parcela5050.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}/mês até a contemplação e lance embutido de 25%.\n\nPodemos conversar 2 minutinhos hoje sobre essa oportunidade?`;
+    const segLower = (p.segmento || "").toLowerCase();
+    const cat = segLower.includes("pesado") || segLower.includes("frota") || segLower.includes("caminh")
+      ? "pesados"
+      : segLower.includes("im")
+      ? "imovel"
+      : "veiculo";
+    const simLink = buildPersonalizedSimulatorUrl({
+      empresa: p.empresa,
+      categoria: cat,
+      credito: p.valorCredito,
+      origem: "vibe_prospecting",
+      campanha: p.cidade,
+    });
+    const saudacao = `Olá ${p.nome.split(" ")[0]}, tudo bem? Sou o Fabrício da 3PS Prospera Planejamento Patrimonial / Consórcio Magalu.`;
+    const mensagem = `${saudacao}\n\nVi a atuação de destaque da ${p.empresa} em ${p.cidade} e preparei um estudo estratégico para crédito de R$ ${p.valorCredito.toLocaleString("pt-BR")},00 com Meia Parcela reduzida de R$ ${p.parcela5050.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}/mês até a contemplação e lance embutido de 25%.\n\nAcesse sua simulação personalizada aqui:\n${simLink}\n\nPodemos conversar 2 minutinhos hoje sobre essa oportunidade?`;
 
     const encoded = encodeURIComponent(mensagem);
     const cleanPhone = p.telefone.replace(/\D/g, "");

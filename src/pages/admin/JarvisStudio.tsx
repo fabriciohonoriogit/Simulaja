@@ -200,8 +200,12 @@ export default function JarvisStudio() {
         text: m.text,
       }));
 
+      const isTextOnlyStrategyMode = ["chatgpt", "claude", "groq"].includes(selectedCore.id);
+
       const res = await aiService.askJarvis(
-        "Jarvis Studio Next-Gen Dashboard. Focado em agilidade executiva e consórcio 50/50.",
+        isTextOnlyStrategyMode
+          ? `Modo Estratégia & Perguntas por Escrito (${selectedCore.name}). Crie estratégias e responda perguntas de quaisquer segmentos apenas por escrito, com clareza e estrutura prática.`
+          : "Jarvis Studio Next-Gen Dashboard. Focado em agilidade executiva e consórcio 50/50.",
         query,
         history,
         undefined,
@@ -236,8 +240,8 @@ export default function JarvisStudio() {
         try { recognitionRef.current.stop(); } catch (e) { }
       }
 
-      // Reprodução com voz neural se habilitada
-      if (isVoiceActive) {
+      // Reprodução com voz neural apenas para motores multimodais (ChatGPT, Claude e Groq/Grok são somente por escrito)
+      if (isVoiceActive && !isTextOnlyStrategyMode) {
         speakJarvisText(replyText);
       }
 
