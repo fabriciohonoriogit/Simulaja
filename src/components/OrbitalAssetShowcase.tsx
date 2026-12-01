@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Car, Home, Truck, Bike, ShieldCheck, CheckCircle2, ArrowRight, Sparkles } from "lucide-react";
+import { GRUPOS } from "@/constants/simulador";
 import brightCar from "@/assets/bright/bright-car.webp";
 import brightHouse from "@/assets/bright/bright-house.webp";
 import brightMoto from "@/assets/bright/bright-moto.webp";
@@ -20,15 +21,34 @@ export interface OrbitalConquest {
   categoryId: "imovel" | "veiculo" | "pesados";
 }
 
+const fmtCurrency = (val: number) =>
+  val.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function getOrbitalSimValues(simCategory: "imovel" | "veiculo" | "pesados", targetCredit: number) {
+  const list = GRUPOS[simCategory] || [];
+  const item =
+    list.find((g) => !g.isPlanoGold && g.credito === targetCredit) ||
+    list.find((g) => g.credito === targetCredit) ||
+    list[0];
+  return {
+    targetCredit: item?.credito ?? targetCredit,
+    parcelaEstimada: `R$ ${fmtCurrency(item?.r50 ?? 0)}/mês`,
+    prazoMaximo: `${item?.prazo ?? 0} meses`,
+  };
+}
+
+const carSim = getOrbitalSimValues("veiculo", 100000);
+const homeSim = getOrbitalSimValues("imovel", 150000);
+const motoSim = getOrbitalSimValues("veiculo", 18000);
+const truckSim = getOrbitalSimValues("pesados", 250000);
+
 export const ORBITAL_CONQUESTS: OrbitalConquest[] = [
   {
     id: "conquest_car",
     name: "Carros & SUVs",
     subtitle: "Carro novo, zero entrada e poder de compra à vista na concessionária",
     creditRange: "R$ 40 mil a R$ 250 mil",
-    targetCredit: 100000,
-    parcelaEstimada: "R$ 680,00/mês",
-    prazoMaximo: "100 meses",
+    ...carSim,
     image: brightCar,
     icon: Car,
     color: "#00F2FE", // Ciano Neon
@@ -38,13 +58,11 @@ export const ORBITAL_CONQUESTS: OrbitalConquest[] = [
     id: "conquest_home",
     name: "Casas & Imóveis",
     subtitle: "Casa própria, terreno ou construção com escritura e sem juros bancários",
-    creditRange: "R$ 150 mil a R$ 1.5 Milhão",
-    targetCredit: 150000,
-    parcelaEstimada: "R$ 508,25/mês",
-    prazoMaximo: "220 meses",
+    creditRange: "R$ 110 mil a R$ 2 Milhões",
+    ...homeSim,
     image: brightHouse,
     icon: Home,
-    color: "#FFB800", // Ouro Magalu
+    color: "#B91C1C", // Vermelho Natal
     categoryId: "imovel",
   },
   {
@@ -52,9 +70,7 @@ export const ORBITAL_CONQUESTS: OrbitalConquest[] = [
     name: "Motos 0km",
     subtitle: "Alta cilindrada e scooters com parcelas reduzidas que cabem no bolso",
     creditRange: "R$ 15 mil a R$ 60 mil",
-    targetCredit: 18000,
-    parcelaEstimada: "R$ 176,21/mês",
-    prazoMaximo: "77 meses",
+    ...motoSim,
     image: brightMoto,
     icon: Bike,
     color: "#10B981", // Esmeralda
@@ -65,9 +81,7 @@ export const ORBITAL_CONQUESTS: OrbitalConquest[] = [
     name: "Caminhões & Frotas",
     subtitle: "Caminhões extrapesados, vans e maquinários comerciais que geram renda",
     creditRange: "R$ 180 mil a R$ 1.2 Milhão",
-    targetCredit: 250000,
-    parcelaEstimada: "R$ 1.412,84/mês",
-    prazoMaximo: "127 meses",
+    ...truckSim,
     image: brightTruck,
     icon: Truck,
     color: "#8B5CF6", // Roxo Tech

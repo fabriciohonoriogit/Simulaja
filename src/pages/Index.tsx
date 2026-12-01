@@ -104,7 +104,7 @@ const Index = () => {
           `Olá, *${primeiroNome}*! Tudo bem? 😊\n\n` +
           `Recebemos sua simulação no *Consórcio Magalu* para *${categoriaLabel}* no valor de *${fmt(credito)}*${parcelaTxt} (${prazo} meses).\n\n` +
           `Para eu montar a estratégia mais rápida para você: você pretende usar *FGTS/lance* ou prefere focar na *menor parcela* até a contemplação?`;
-        sendWhatsAppMessage({ number: digits, text: msg }).catch(() => {});
+        sendWhatsAppMessage({ number: digits, text: msg }).catch(() => { });
       }
     } catch {
       // ignora silenciosamente se não configurado

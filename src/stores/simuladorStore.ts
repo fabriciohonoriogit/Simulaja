@@ -59,7 +59,7 @@ export const useSimuladorStore = create<SimuladorState>()(
     }),
     {
       name: "simulador-storage",
-      version: 2,
+      version: 3,
       partialize: (state) => ({ historico: state.historico }), // persiste apenas o histórico
       migrate: (persistedState: any, version: number) => {
         return {
