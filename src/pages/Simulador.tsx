@@ -24,6 +24,8 @@ import { createLead } from "@/services/leadService";
 import { JarvisOrb } from "@/components/admin/JarvisOrb";
 import { BannerGenerator } from "@/components/BannerGenerator";
 import { BlackFridayBanner } from "@/components/BlackFridayBanner";
+import { NatalCampaignBanner } from "@/components/NatalCampaignBanner";
+import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 import { BlackFridayPromptModal } from "@/components/BlackFridayPromptModal";
 import { Sparkles } from "lucide-react";
 import { isBlackFridayActive } from "@/utils/blackFridayTheme";
@@ -482,9 +484,11 @@ export default function Simulador() {
           </p>
         </div>
 
-        {isBF && (
+        {isBF ? (
           <BlackFridayBanner className="w-full mb-6" />
-        )}
+        ) : (getActiveCampaignTheme().id === "natal" || getActiveCampaignTheme().id === "virada") ? (
+          <NatalCampaignBanner className="w-full mb-6" />
+        ) : null}
 
         {/* Card Principal (Idêntico ao Login) */}
         <div className="w-full bg-white rounded-[20px] shadow-[0_0_40px_rgba(0,0,0,0.3)] p-6 sm:p-8 relative z-10 border border-white/10">

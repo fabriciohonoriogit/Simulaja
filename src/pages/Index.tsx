@@ -9,7 +9,9 @@ import { StickySimulatorCTA } from "@/components/StickySimulatorCTA";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { BlackFridayBanner } from "@/components/BlackFridayBanner";
+import { NatalCampaignBanner } from "@/components/NatalCampaignBanner";
 import { isBlackFridayActive } from "@/utils/blackFridayTheme";
+import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 
 const Index = () => {
   const { toast } = useToast();
@@ -82,9 +84,15 @@ const Index = () => {
     }
   };
 
+  const campaignTheme = getActiveCampaignTheme();
+  const isFestiveCampaign = campaignTheme.id === "natal" || campaignTheme.id === "virada";
+
   return (
     <main className="min-h-screen bg-[#FAF9F5] text-slate-800 selection:bg-blue-500/20 selection:text-blue-900">
       {isBlackFridayActive() && <BlackFridayBanner compact={true} className="sticky top-0 z-50" />}
+      {!isBlackFridayActive() && isFestiveCampaign && (
+        <NatalCampaignBanner compact={true} className="sticky top-0 z-50" />
+      )}
       <StickySimulatorCTA />
       <Header />
 

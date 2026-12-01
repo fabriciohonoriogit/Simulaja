@@ -6,8 +6,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { jsPDF } from "jspdf";
-import { 
-  ChevronRight, 
+import {
+  ChevronRight,
   FileText,
   Share2,
   UserCheck,
@@ -17,6 +17,7 @@ import {
 import { GRUPOS, CATEGORIAS, GrupoItem } from "@/constants/simulador";
 import { JarvisOrb } from "@/components/admin/JarvisOrb";
 import { BlackFridayBanner } from "@/components/BlackFridayBanner";
+import { NatalCampaignBanner } from "@/components/NatalCampaignBanner";
 import { isBlackFridayActive } from "@/utils/blackFridayTheme";
 import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 import { generatePromoCardPDF } from "@/lib/promoCardPdfGenerator";
@@ -118,7 +119,7 @@ export default function Indicacoes() {
   const [wppCliente, setWppCliente] = useState("");
   const [errNomeC, setErrNomeC] = useState(false);
   const [errWppC, setErrWppC] = useState(false);
-  
+
   const [consultas, setConsultas] = useState(0);
   const [resultado, setResultado] = useState<GrupoItem | null>(null);
   const [historico, setHistorico] = useState<HistItem[]>([]);
@@ -164,7 +165,7 @@ export default function Indicacoes() {
   const frAtual = isLinear ? (_g.frLinear ?? _g.fr ?? 1) : (_g.fr5050 ?? _g.fr ?? 1);
   const saldoTotalContrato = _g.credito * (1 + (txAtual + frAtual) / 100);
   const valorSeguroMensal = _g.r50SemSeguro !== undefined ? Number((_g.r50 - _g.r50SemSeguro).toFixed(2)) : ((_g.credito * (_g.seguro ?? 0)) / 100);
-  
+
   const g = {
     ..._g,
     prazo: isLinear && _g.prazoLinear ? _g.prazoLinear : _g.prazo,
@@ -186,7 +187,7 @@ export default function Indicacoes() {
   const fr = isLinear ? (g.frLinear ?? g.fr ?? 1) : (g.fr5050 ?? g.fr ?? 1);
   const seguro = g.seguro ?? 0;
   const saldoDevedorBruto = g.credito + (g.credito * (tx / 100)) + (g.credito * (fr / 100));
-  
+
   const saldoDevedorPosLance = saldoDevedorBruto - (parcelasContemplar * selectedInstallment) - lanceTotalRS;
   const prazoRestante = g.prazo - parcelasContemplar;
   const parcelaPos = prazoRestante > 0 && saldoDevedorPosLance > 0 ? saldoDevedorPosLance / prazoRestante : 0;
@@ -267,9 +268,9 @@ export default function Indicacoes() {
       });
     } catch (e) { console.warn("Webhook:", e); }
 
-    toast({ 
-      title: "✅ Simulação Realizada!", 
-      description: "Em breve o especialista entrará em contato com o cliente." 
+    toast({
+      title: "✅ Simulação Realizada!",
+      description: "Em breve o especialista entrará em contato com o cliente."
     });
 
     if (novaConsulta >= MAX_CONSULTAS) setTimeout(() => setBloqueado(true), 700);
@@ -304,7 +305,7 @@ export default function Indicacoes() {
 
     const cleanNome = (nomeCliente || 'cliente').split(' ')[0].toLowerCase();
     doc.save(`card_promocional_indicacao_${cleanNome}.pdf`);
-    toast({ 
+    toast({
       title: "Card Promocional Baixado!",
       description: "O PDF em formato de card exclusivo foi gerado com sucesso."
     });
@@ -313,7 +314,7 @@ export default function Indicacoes() {
   const handleShareWhatsApp = () => {
     const dataStr = new Date().toLocaleDateString('pt-BR');
     const segmentLabel = CATEGORIAS.find(c => c.id === categoria)?.label || categoria;
-    
+
     let emojiBem = "🏠";
     if (categoria === "veiculo") emojiBem = "🚗";
     else if (categoria === "pesados") emojiBem = "🚛";
@@ -369,17 +370,17 @@ export default function Indicacoes() {
     <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden bg-[#040B16]">
       <style>{sliderThumbStyles}</style>
       <style>{customAnimations}</style>
-      
+
       {/* Background Deep Gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#021024] via-[#051f3e] to-[#042817] z-0" />
-      
+
       {/* Orbs/Particles in the background */}
       <div className="absolute inset-0 z-0 opacity-20 mix-blend-screen pointer-events-none scale-[1.5] sm:scale-125">
-         <JarvisOrb state="idle" />
+        <JarvisOrb state="idle" />
       </div>
 
       <div className={`w-full ${isBF ? "max-w-[520px]" : "max-w-[480px]"} animate-in fade-in duration-1000 z-10 flex flex-col items-center mt-4 sm:mt-8 pb-16 px-4`}>
-        
+
         {/* Logo Section */}
         <div className="relative flex flex-col items-center mb-6 animate-breathe w-full">
           <div className="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
@@ -399,17 +400,21 @@ export default function Indicacoes() {
               </span>
             )}
           </div>
-          
+
           <p className="text-slate-200 text-[12px] sm:text-[13px] mt-3 font-medium text-center leading-relaxed max-w-[300px] relative z-10 drop-shadow-md">
             Simule para seus <span className="text-[#84CC16] font-bold">Clientes</span>
           </p>
         </div>
 
-        {isBF && <BlackFridayBanner className="w-full mb-6" />}
+        {isBF ? (
+          <BlackFridayBanner className="w-full mb-6" />
+        ) : (campaignTheme.id === "natal" || campaignTheme.id === "virada") ? (
+          <NatalCampaignBanner className="w-full mb-6" />
+        ) : null}
 
         {/* Card Principal */}
         <div className="w-full bg-white rounded-[24px] shadow-[0_0_40px_rgba(0,134,255,0.25)] p-6 sm:p-8 relative z-10 border-2 border-cyan-400/50">
-          
+
           {/* Partner identification */}
           <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-6">
             <div className="flex items-center gap-3 mb-3">
@@ -418,21 +423,21 @@ export default function Indicacoes() {
               </div>
               <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Seus dados (Indicador)</p>
             </div>
-            
+
             <div className="space-y-2.5">
               <div className="relative">
-                <Input 
-                  placeholder="Seu nome completo *" 
-                  value={pNome} 
+                <Input
+                  placeholder="Seu nome completo *"
+                  value={pNome}
                   onChange={e => { setPNome(e.target.value); setErrPNome(false); }}
                   className={`h-11 rounded-lg bg-white border-slate-200 text-sm focus-visible:ring-orange-500 shadow-sm ${errPNome ? "border-red-400 focus-visible:ring-red-400" : ""}`}
                 />
               </div>
               <div className="relative">
-                <Input 
+                <Input
                   type="tel"
-                  placeholder="Seu WhatsApp *" 
-                  value={pWpp} 
+                  placeholder="Seu WhatsApp *"
+                  value={pWpp}
                   onChange={e => { mascaraWpp(e.target.value, setPWpp); setErrPWpp(false); }}
                   className={`h-11 rounded-lg bg-white border-slate-200 text-sm focus-visible:ring-orange-500 shadow-sm ${errPWpp ? "border-red-400 focus-visible:ring-red-400" : ""}`}
                 />
@@ -492,13 +497,13 @@ export default function Indicacoes() {
           {hasBothPlans && (
             <div className="flex justify-center mb-5 animate-in fade-in zoom-in-95 duration-200">
               <div className="flex bg-slate-50 p-1 rounded-xl border border-slate-200">
-                <button 
+                <button
                   onClick={() => setPaymentMode('reduzido')}
                   className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all duration-200 ${effectiveMode === 'reduzido' ? 'bg-[#0f2044] text-white shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
                 >
                   Reduzido (50%)
                 </button>
-                <button 
+                <button
                   onClick={() => setPaymentMode('linear')}
                   className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all duration-200 ${effectiveMode === 'linear' ? 'bg-[#0f2044] text-white shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
                 >
@@ -539,20 +544,18 @@ export default function Indicacoes() {
             </div>
           ) : null}
 
-          <div className={`rounded-xl p-4 flex flex-col items-center justify-center mb-6 relative overflow-hidden shadow-lg border-2 ${
-            isBF 
-              ? "border-cyan-400 bg-gradient-to-br from-cyan-50/70 via-slate-50 to-pink-50/40 text-slate-900 shadow-[0_0_25px_rgba(0,229,255,0.2)]" 
+          <div className={`rounded-xl p-4 flex flex-col items-center justify-center mb-6 relative overflow-hidden shadow-lg border-2 ${isBF
+              ? "border-cyan-400 bg-gradient-to-br from-cyan-50/70 via-slate-50 to-pink-50/40 text-slate-900 shadow-[0_0_25px_rgba(0,229,255,0.2)]"
               : "bg-[#f0fdf4] border-[#86efac]"
-          }`}>
-            <div className={`absolute top-0 left-0 right-0 h-[3px] ${
-              isBF ? "bg-gradient-to-r from-cyan-400 via-pink-500 to-cyan-400 animate-pulse" : "bg-green-500"
-            }`} />
+            }`}>
+            <div className={`absolute top-0 left-0 right-0 h-[3px] ${isBF ? "bg-gradient-to-r from-cyan-400 via-pink-500 to-cyan-400 animate-pulse" : "bg-green-500"
+              }`} />
             <p className={`text-[9px] font-black uppercase tracking-widest mb-1 ${isBF ? "text-cyan-900 flex items-center justify-center gap-1.5 flex-wrap" : "text-green-600"}`}>
               {isBF && <span className="text-pink-600 font-extrabold">🔥 BLACK DAS BLACKS MAGALU ·</span>}
               {isLinear ? "Parcela Linear" : "Parcela Reduzida (50%)"}
             </p>
             <p className={`text-2xl sm:text-3xl font-mono font-bold ${isBF ? "text-[#0f2044]" : "text-green-700"}`}>{fmt(selectedInstallment)}</p>
-            
+
             <div className="w-full grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-green-200 text-center">
               <div>
                 <p className="text-[8px] font-bold text-green-600 uppercase">Prazo</p>
@@ -574,12 +577,12 @@ export default function Indicacoes() {
             <p className="text-[0.6rem] font-bold tracking-[0.15em] text-[#1a4080] uppercase mb-3 flex items-center gap-1.5">
               <span className="text-sm">🏹</span> Simulação de Lance
             </p>
-            
+
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
               <div>
                 <label className="text-[0.55rem] font-bold tracking-wider uppercase text-muted-foreground mb-1 block">Pagos até Contemplar</label>
-                <input 
-                  type="number" min="0" value={parcelasContemplar} 
+                <input
+                  type="number" min="0" value={parcelasContemplar}
                   onChange={(e) => setParcelasContemplar(Number(e.target.value))}
                   className="w-full bg-[#f8fafd] border border-[#d8e0ee] rounded-md px-2 py-1.5 text-xs font-medium font-mono text-foreground outline-none focus:border-[#1a4080]"
                 />
@@ -587,8 +590,8 @@ export default function Indicacoes() {
               <div>
                 <label className="text-[0.55rem] font-bold tracking-wider uppercase text-muted-foreground mb-1 block">Dinheiro (%)</label>
                 <div className="relative">
-                  <input 
-                    type="number" min="0" max="100" value={lanceDinheiroPct} 
+                  <input
+                    type="number" min="0" max="100" value={lanceDinheiroPct}
                     onChange={(e) => setLanceDinheiroPct(Number(e.target.value))}
                     className="w-full bg-[#f8fafd] border border-[#d8e0ee] rounded-md pl-2 pr-6 py-1.5 text-xs font-medium font-mono text-foreground outline-none focus:border-[#1a4080]"
                   />
@@ -598,8 +601,8 @@ export default function Indicacoes() {
               <div>
                 <label className="text-[0.55rem] font-bold tracking-wider uppercase text-muted-foreground mb-1 block">Embutido (%)</label>
                 <div className="relative">
-                  <input 
-                    type="number" min="0" max="100" value={lanceEmbutidoPct} 
+                  <input
+                    type="number" min="0" max="100" value={lanceEmbutidoPct}
                     onChange={(e) => setLanceEmbutidoPct(Number(e.target.value))}
                     className="w-full bg-[#f8fafd] border border-[#d8e0ee] rounded-md pl-2 pr-6 py-1.5 text-xs font-medium font-mono text-foreground outline-none focus:border-[#1a4080]"
                   />
@@ -685,19 +688,19 @@ export default function Indicacoes() {
           <div className="space-y-3 mb-5">
             <p className="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-2">📋 Dados do Cliente Indicado</p>
             <div className="relative">
-              <Input 
-                placeholder="Nome do cliente *" 
-                value={nomeCliente} 
+              <Input
+                placeholder="Nome do cliente *"
+                value={nomeCliente}
                 onChange={e => { setNomeCliente(e.target.value); setErrNomeC(false); }}
                 className={`h-12 rounded-xl bg-slate-50 border-slate-200 text-sm focus-visible:ring-[#0D214F] shadow-sm ${errNomeC ? "border-red-400 focus-visible:ring-red-400" : ""}`}
               />
             </div>
-            
+
             <div className="relative">
-              <Input 
+              <Input
                 type="tel"
-                placeholder="WhatsApp do cliente *" 
-                value={wppCliente} 
+                placeholder="WhatsApp do cliente *"
+                value={wppCliente}
                 onChange={e => { mascaraWpp(e.target.value, setWppCliente); setErrWppC(false); }}
                 className={`h-12 rounded-xl bg-slate-50 border-slate-200 text-sm focus-visible:ring-[#0D214F] shadow-sm ${errWppC ? "border-red-400 focus-visible:ring-red-400" : ""}`}
               />
@@ -737,7 +740,7 @@ export default function Indicacoes() {
         </div>
 
       </div>
-      
+
       {/* Footer Contemplar */}
       <div className="absolute bottom-4 flex items-center justify-center space-x-2 z-10 pointer-events-none opacity-60">
         <p className="text-white/70 text-[11px] font-medium uppercase tracking-wider">
