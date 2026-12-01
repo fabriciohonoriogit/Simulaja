@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Info, Gift } from "lucide-react";
+import { ArrowRight, Info, Gift, SlidersHorizontal } from "lucide-react";
 import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 import { GRUPOS } from "@/constants/simulador";
 import brightHouse from "@/assets/bright/bright-house.webp";
@@ -154,7 +154,7 @@ export function VitrineOfertasMagalu() {
         {/* HEADER DA VITRINE COM APELO DE DESEJO */}
         <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-rose-300 text-slate-900 text-xs font-bold uppercase tracking-widest shadow-sm">
-            <Flame className="w-4 h-4 text-[#991B1B]" />
+            <Gift className="w-4 h-4 text-[#991B1B]" />
             <span>Cardápio de Oportunidades Magalu</span>
           </div>
 
@@ -262,7 +262,7 @@ export function VitrineOfertasMagalu() {
         <div className="mt-8 p-4 rounded-2xl bg-white border border-orange-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
-              <Zap className="w-5 h-5 text-[#0086FF]" />
+              <SlidersHorizontal className="w-5 h-5 text-[#0086FF]" />
             </div>
             <div>
               <div className="text-xs font-black text-slate-900 uppercase tracking-wider">
