@@ -18,6 +18,8 @@ import { GRUPOS, CATEGORIAS, GrupoItem } from "@/constants/simulador";
 import { JarvisOrb } from "@/components/admin/JarvisOrb";
 import { BlackFridayBanner } from "@/components/BlackFridayBanner";
 import { NatalCampaignBanner } from "@/components/NatalCampaignBanner";
+import { BlueParticlesBackground } from "@/components/BlueParticlesBackground";
+import { SantaSleighSilhouette } from "@/components/NatalDecorations";
 import { isBlackFridayActive } from "@/utils/blackFridayTheme";
 import { getActiveCampaignTheme } from "@/utils/campaignThemeManager";
 import { generatePromoCardPDF } from "@/lib/promoCardPdfGenerator";
@@ -366,34 +368,50 @@ export default function Indicacoes() {
   const wppLockMsg = historico.map((h, i) => `${i + 1}. ${fmt(h.credito)} — ${fmt(h.r50)} / ${h.prazo}m (${h.nomeCliente})`).join("n");
   const lockWppUrl = `https://wa.me/55${pWpp.replace(/D/g, "") || "5541997925357"}?text=${encodeURIComponent("Olá! Simulei para clientes:nn" + wppLockMsg + "nnQuero dar andamento!")}`;
 
+  const isFestive = campaignTheme.id === "natal" || campaignTheme.id === "virada";
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden bg-[#040B16]">
+    <div className={`min-h-screen flex flex-col items-center justify-center relative overflow-hidden ${isFestive ? "bg-[#0B2E26]" : "bg-[#040B16]"}`}>
       <style>{sliderThumbStyles}</style>
       <style>{customAnimations}</style>
 
-      {/* Background Deep Gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#021024] via-[#051f3e] to-[#042817] z-0" />
+      {/* Background */}
+      {isFestive ? (
+        <>
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 pointer-events-none z-0 bg-cover bg-left-top bg-no-repeat opacity-25"
+            style={{ backgroundImage: "url('/images/natal-bg-luxury.webp')" }}
+          />
+          <BlueParticlesBackground variant="dark" />
+          <div className="hidden sm:block fixed top-6 right-8 pointer-events-none opacity-20 z-0">
+            <SantaSleighSilhouette className="w-60 h-16 text-amber-300" />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="absolute inset-0 bg-gradient-to-br from-[#021024] via-[#051f3e] to-[#042817] z-0" />
+          <div className="absolute inset-0 z-0 opacity-20 mix-blend-screen pointer-events-none scale-[1.5] sm:scale-125">
+            <JarvisOrb state="idle" />
+          </div>
+        </>
+      )}
 
-      {/* Orbs/Particles in the background */}
-      <div className="absolute inset-0 z-0 opacity-20 mix-blend-screen pointer-events-none scale-[1.5] sm:scale-125">
-        <JarvisOrb state="idle" />
-      </div>
-
-      <div className={`w-full ${isBF ? "max-w-[520px]" : "max-w-[480px]"} animate-in fade-in duration-1000 z-10 flex flex-col items-center mt-4 sm:mt-8 pb-16 px-4`}>
+      <div className={`w-full ${isBF ? "max-w-[520px]" : "max-w-[480px]"} animate-in fade-in duration-1000 z-10 flex flex-col items-center mt-4 sm:mt-8 pb-24 px-4`}>
 
         {/* Logo Section */}
         <div className="relative flex flex-col items-center mb-6 animate-breathe w-full">
-          <div className="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
-            <div className="absolute inset-0 bg-blue-500/20 blur-2xl rounded-full scale-150" />
-            <div className="absolute w-[220%] h-[70%] border border-blue-400/40 rounded-[100%] animate-orbit-1" />
-            <div className="absolute w-[220%] h-[70%] border border-green-400/30 rounded-[100%] animate-orbit-2" />
-            <div className="absolute w-[220%] h-[70%] border border-blue-400/20 rounded-[100%] animate-orbit-3" />
-            <img src="/icon-512.webp" alt="Logo Contemplar" className="h-11 sm:h-13 w-auto object-contain drop-shadow-[0_0_15px_rgba(59,130,246,0.5)] relative z-10" />
+          <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
+            <div className={`absolute inset-0 blur-2xl rounded-full scale-150 ${isFestive ? "bg-amber-400/20" : "bg-blue-500/20"}`} />
+            <div className={`absolute w-[220%] h-[70%] border rounded-[100%] animate-orbit-1 ${isFestive ? "border-amber-300/45" : "border-blue-400/40"}`} />
+            <div className={`absolute w-[220%] h-[70%] border rounded-[100%] animate-orbit-2 ${isFestive ? "border-white/30" : "border-green-400/30"}`} />
+            <div className={`absolute w-[220%] h-[70%] border rounded-[100%] animate-orbit-3 ${isFestive ? "border-amber-200/25" : "border-blue-400/20"}`} />
+            <img src="/icon-512.webp?v=natal2026" alt="Logo Contemplar" className="h-14 sm:h-16 w-auto object-contain drop-shadow-[0_4px_18px_rgba(251,191,36,0.35)] relative z-10" />
           </div>
 
           <div className="flex flex-col items-center leading-tight mt-6 relative z-10">
             <span className="text-lg sm:text-xl font-black tracking-widest text-white uppercase drop-shadow-lg">CONTEMPLAR</span>
-            <span className="text-xs sm:text-sm font-bold tracking-[0.35em] text-[#84CC16] -mt-0.5 ml-1 drop-shadow-md">ÁREA DO PARCEIRO</span>
+            <span className={`text-xs sm:text-sm font-bold tracking-[0.35em] -mt-0.5 ml-1 drop-shadow-md ${isFestive ? "text-amber-300" : "text-[#84CC16]"}`}>ÁREA DO PARCEIRO</span>
             {isBF && (
               <span className="text-[10px] sm:text-xs font-black tracking-widest text-cyan-300 uppercase mt-2 px-3 py-1 rounded-full bg-cyan-950/80 border border-cyan-400/50 shadow-[0_0_15px_rgba(0,229,255,0.3)] animate-pulse">
                 ✨ {campaignTheme.badgeText.toUpperCase()}
@@ -401,19 +419,19 @@ export default function Indicacoes() {
             )}
           </div>
 
-          <p className="text-slate-200 text-[12px] sm:text-[13px] mt-3 font-medium text-center leading-relaxed max-w-[300px] relative z-10 drop-shadow-md">
-            Simule para seus <span className="text-[#84CC16] font-bold">Clientes</span>
+          <p className="text-slate-100 text-[12px] sm:text-[13px] mt-3 font-medium text-center leading-relaxed max-w-[300px] relative z-10 drop-shadow-md">
+            Simule para seus <span className={`font-bold ${isFestive ? "text-amber-300" : "text-[#84CC16]"}`}>Clientes</span>
           </p>
         </div>
 
         {isBF ? (
           <BlackFridayBanner className="w-full mb-6" />
-        ) : (campaignTheme.id === "natal" || campaignTheme.id === "virada") ? (
+        ) : isFestive ? (
           <NatalCampaignBanner className="w-full mb-6" />
         ) : null}
 
         {/* Card Principal */}
-        <div className="w-full bg-white rounded-[24px] shadow-[0_0_40px_rgba(0,134,255,0.25)] p-6 sm:p-8 relative z-10 border-2 border-cyan-400/50">
+        <div className={`w-full bg-white rounded-[24px] p-6 sm:p-8 relative z-10 ${isFestive ? "border-2 border-amber-400/80 shadow-[0_0_40px_rgba(0,0,0,0.45)]" : "border-2 border-cyan-400/50 shadow-[0_0_40px_rgba(0,134,255,0.25)]"}`}>
 
           {/* Partner identification */}
           <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-6">

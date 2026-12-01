@@ -1,61 +1,61 @@
 import React from "react";
 
 /**
- * Gorro de Natal minimalista e elegante para finanças/patrimônio.
- */
-export const SantaHatIcon: React.FC<{ className?: string }> = ({ className = "w-8 h-8" }) => (
-  <svg
-    viewBox="0 0 64 64"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    className={className}
-    aria-hidden="true"
-  >
-    {/* Corpo do gorro */}
-    <path
-      d="M12 44C14 26 26 12 44 10C48 9.5 52 12 53 16C45 18 41 26 42 36L12 44Z"
-      fill="#B91C1C"
-    />
-    {/* Sombra sutil */}
-    <path
-      d="M28 19C34 14 40 12 46 11C42 18 39 26 39 36L28 38C28 30 27 24 28 19Z"
-      fill="#991B1B"
-      opacity="0.55"
-    />
-    {/* Barra branca felpuda */}
-    <rect x="8" y="40" width="38" height="10" rx="5" transform="rotate(-6 8 40)" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" />
-    {/* Pompom dourado suave / branco */}
-    <circle cx="53" cy="17" r="6" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1.5" />
-  </svg>
-);
-
-/**
- * Silhueta minimalista e sofisticada do Papai Noel no trenó com renas.
+ * Silhueta refinada e detalhada do Papai Noel no trenó puxado por 3 renas com rastro de estrelas.
  */
 export const SantaSleighSilhouette: React.FC<{ className?: string }> = ({
-  className = "w-64 h-16 text-[#0B1E4D]",
+  className = "w-80 h-20 text-amber-300",
 }) => (
   <svg
-    viewBox="0 0 420 90"
+    viewBox="0 0 600 120"
     fill="currentColor"
     xmlns="http://www.w3.org/2000/svg"
     className={className}
     aria-hidden="true"
   >
-    {/* Trenó + Papai Noel */}
-    <path d="M22 68c12 4 38 4 54-2 6-2 10-7 11-12h-8c-1 3-4 6-8 7-12 4-32 4-44 0-3-1-5-4-4-7h-7c-1 6 1 12 6 14z" />
-    <path d="M28 53h48l6-14c1-3-1-6-4-6H62l-3-7c-2-5-8-8-14-6-4 1-7 5-7 10v6H26c-4 0-7 3-6 7l8 10z" />
-    {/* Gorro na silhueta */}
-    <path d="M44 20c3-6 10-8 16-5l-4 6H44z" />
-    {/* Rédeas */}
-    <path d="M82 44c45 4 95 2 145-4v2c-50 6-100 8-145 4v-2z" opacity="0.55" />
-    {/* Rena 1 */}
-    <path d="M225 46c4-6 11-9 18-8l6-9 3 1-3 8 6-6 2 2-6 6c4 2 7 6 7 11l10 8-3 3-9-6-6 10h-4l4-11-12-2-7 10h-4l6-12-5-2 3-3z" />
-    {/* Rena 2 */}
-    <path d="M295 36c4-6 11-9 18-8l6-9 3 1-3 8 6-6 2 2-6 6c4 2 7 6 7 11l10 8-3 3-9-6-6 10h-4l4-11-12-2-7 10h-4l6-12-5-2 3-3z" />
-    {/* Estrelinhas guia */}
-    <circle cx="378" cy="22" r="2.2" opacity="0.7" />
-    <circle cx="395" cy="14" r="1.6" opacity="0.55" />
-    <circle cx="362" cy="12" r="1.4" opacity="0.45" />
+    {/* Rastro mágico de estrelas atrás do trenó */}
+    <circle cx="14" cy="84" r="1.8" opacity="0.45" />
+    <circle cx="32" cy="76" r="2.5" opacity="0.65" />
+    <circle cx="48" cy="88" r="1.5" opacity="0.5" />
+    <circle cx="66" cy="72" r="2.2" opacity="0.7" />
+
+    {/* Trenó clássico ornamentado + Papai Noel com saco de presentes */}
+    <path d="M84 92c14 5 58 6 84 1 11-2 20-8 24-17h-7c-4 7-11 11-20 13-22 4-60 3-76-1-4-1-6-4-5-8h-7c-2 6 1 10 7 12z" />
+    <path d="M96 81h76c4-7 10-16 14-24 2-3-1-6-4-6h-12c-5 0-8 4-11 9-5 7-12 10-21 10h-22c-3-8-2-18 5-25-7-3-16-2-22 3-5 4-8 10-7 16l-10 2c-3 1-5 4-4 7l8 8z" />
+    {/* Saco de presentes atrás */}
+    <path d="M94 64c-6-5-7-14-1-20 6-5 15-4 20 2 3 4 4 10 2 16l-21 2z" opacity="0.92" />
+    {/* Papai Noel (torso, cabeça, barba e gorro com pompom) */}
+    <path d="M126 57c0-9 6-16 14-16s14 7 14 16v7h-28v-7z" />
+    <circle cx="140" cy="34" r="7.5" />
+    <path d="M133 34c2-8 11-12 19-9 4 2 7 6 8 10l-5-1c-2-3-5-4-9-4-5 0-9 2-13 4z" />
+    <circle cx="161" cy="36" r="2.4" />
+
+    {/* Rédeas elegantes ligando o trenó às renas */}
+    <path d="M168 62c65 5 145 2 225-10 35-5 70-10 105-14v2.2c-35 4-70 9-105 14-80 12-160 15-225 10V62z" opacity="0.6" />
+
+    {/* Rena 1 (traseira, saltando) */}
+    <g transform="translate(270, 38) scale(0.88)">
+      <path d="M18 32c8-3 18-3 26 1l7-11c2-3 6-4 9-3l5-9 2 1-4 8 6-5 2 2-6 5c4 2 6 6 5 11l14 11-3 3-13-8-5 13-4-1 4-12-16-3-9 13-4-2 8-13-10-2-11 10-3-3 11-10-4-4z" />
+      <path d="M58 14l-3-8-4 2m4-2l4-4m-4 4l-1-6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+    </g>
+
+    {/* Rena 2 (meio, em pleno voo) */}
+    <g transform="translate(365, 28) scale(0.92)">
+      <path d="M18 32c8-3 18-3 26 1l7-11c2-3 6-4 9-3l5-9 2 1-4 8 6-5 2 2-6 5c4 2 6 6 5 11l14 11-3 3-13-8-5 13-4-1 4-12-16-3-9 13-4-2 8-13-10-2-11 10-3-3 11-10-4-4z" />
+      <path d="M58 14l-3-8-4 2m4-2l4-4m-4 4l-1-6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+    </g>
+
+    {/* Rena 3 (líder na frente, mais alta) */}
+    <g transform="translate(465, 16) scale(0.96)">
+      <path d="M18 32c8-3 18-3 26 1l7-11c2-3 6-4 9-3l5-9 2 1-4 8 6-5 2 2-6 5c4 2 6 6 5 11l14 11-3 3-13-8-5 13-4-1 4-12-16-3-9 13-4-2 8-13-10-2-11 10-3-3 11-10-4-4z" />
+      <path d="M58 14l-3-8-4 2m4-2l4-4m-4 4l-1-6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      {/* Brilho sutil no guia */}
+      <circle cx="67" cy="24" r="2.2" opacity="0.95" />
+    </g>
+
+    {/* Estrelas à frente */}
+    <circle cx="566" cy="20" r="2.4" opacity="0.85" />
+    <circle cx="584" cy="12" r="1.7" opacity="0.65" />
+    <circle cx="550" cy="10" r="1.4" opacity="0.55" />
   </svg>
 );

@@ -22,12 +22,12 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
     <section
       className={`relative w-full pt-8 sm:pt-12 pb-8 overflow-hidden border-b ${
         isFestive
-          ? "bg-[#0B2E26] text-white border-amber-400/25"
+          ? "bg-transparent text-white border-amber-400/25"
           : "bg-[#FAF9F5] text-slate-900 border-slate-200/80"
       }`}
       style={
         isFestive
-          ? { backgroundColor: "#0B2E26" }
+          ? { backgroundColor: "transparent" }
           : {
               backgroundImage: `
                 linear-gradient(to right, rgba(0, 80, 220, 0.035) 1px, transparent 1px),
@@ -296,6 +296,14 @@ export const Hero: React.FC<HeroProps> = ({ onSimulateSubmit }) => {
 
           {/* COLUNA DIREITA: O SIMULADOR NO TOPO */}
           <div className="lg:col-span-6 flex flex-col justify-start relative pt-1">
+            {isNatal && (
+              <img
+                src="/images/santa-hat-3d.webp"
+                alt=""
+                aria-hidden="true"
+                className="absolute -top-9 -left-5 sm:-top-10 sm:-left-6 w-20 h-20 sm:w-24 sm:h-24 object-contain z-30 pointer-events-none select-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
+              />
+            )}
             <div
               className={`relative z-10 w-full rounded-3xl overflow-hidden shadow-2xl bg-white text-slate-900 ${
                 isFestive

@@ -89,12 +89,19 @@ const Index = () => {
 
   return (
     <main
-      className={`min-h-screen selection:bg-amber-400/30 ${
+      className={`min-h-screen relative selection:bg-amber-400/30 ${
         isFestiveCampaign
           ? "bg-[#0B2E26] text-white selection:text-amber-100"
           : "bg-[#FAF9F5] text-slate-800 selection:text-blue-900"
       }`}
     >
+      {isFestiveCampaign && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 pointer-events-none z-0 bg-cover bg-left-top bg-no-repeat opacity-25"
+          style={{ backgroundImage: "url('/images/natal-bg-luxury.webp')" }}
+        />
+      )}
       {isBlackFridayActive() && <BlackFridayBanner compact={true} className="sticky top-0 z-50" />}
       {!isBlackFridayActive() && isFestiveCampaign && (
         <NatalCampaignBanner compact={true} className="sticky top-0 z-50" />
