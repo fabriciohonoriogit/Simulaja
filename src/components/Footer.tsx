@@ -108,12 +108,6 @@ const Footer = () => {
               <li>
                 <a href="#depoimentos" className="hover:text-[#0086FF] transition-colors">Histórias de Sucesso</a>
               </li>
-              <li>
-                <a href="/pre-cadastro" className="hover:text-[#0086FF] transition-colors">Ficha de Pré-Cadastro</a>
-              </li>
-              <li>
-                <a href="/login" className="hover:text-[#0086FF] transition-colors">Acesso Administrativo CRM</a>
-              </li>
             </ul>
           </div>
 
