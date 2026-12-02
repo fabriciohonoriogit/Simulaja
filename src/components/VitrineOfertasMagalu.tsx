@@ -131,6 +131,7 @@ export function VitrineOfertasMagalu() {
         detail: {
           categoryId: simCategory,
           targetCredit: oferta.creditoValor,
+          focusInput: true,
         },
       })
     );
@@ -138,7 +139,7 @@ export function VitrineOfertasMagalu() {
     // Rola suavemente até o simulador no topo
     const sim = document.getElementById("simulator");
     if (sim) {
-      sim.scrollIntoView({ behavior: "smooth" });
+      sim.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   };
 

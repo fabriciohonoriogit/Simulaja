@@ -35,9 +35,10 @@ const benefits = [
 
 const WhyPlanning = () => {
   const scrollToSimulator = () => {
+    window.dispatchEvent(new CustomEvent("focus-simulator-input"));
     const simElement = document.getElementById("simulator");
     if (simElement) {
-      simElement.scrollIntoView({ behavior: "smooth" });
+      simElement.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   };
 

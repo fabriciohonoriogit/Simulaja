@@ -304,38 +304,44 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
   const dynamicGrupos = overrideConfig?.grupos || hookGrupos;
 
   const [categoria, setCategoria] = useState("imovel");
+  const pendingTargetCreditRef = useRef<number | null>(null);
+  const nomeInputRef = useRef<HTMLInputElement>(null);
+  const [highlightSimulator, setHighlightSimulator] = useState(false);
 
   useEffect(() => {
+    const triggerHighlightAndFocus = () => {
+      setHighlightSimulator(true);
+      setTimeout(() => setHighlightSimulator(false), 1800);
+      setTimeout(() => {
+        nomeInputRef.current?.focus({ preventScroll: true });
+      }, 450);
+    };
+
     const handleCategorySelect = (e: Event) => {
-      const customEvent = e as CustomEvent<{ categoryId: string; targetCredit?: number }>;
-      const { categoryId, targetCredit } = customEvent.detail || {};
+      const customEvent = e as CustomEvent<{ categoryId: string; targetCredit?: number; focusInput?: boolean }>;
+      const { categoryId, targetCredit, focusInput } = customEvent.detail || {};
       if (categoryId) {
+        pendingTargetCreditRef.current = targetCredit ?? null;
         setCategoria(categoryId);
         setFilterPlanoGold(false);
         setPaymentMode("reduzido");
-
-        const list = dynamicGrupos[categoryId];
-        if (list && list.length > 0) {
-          if (targetCredit) {
-            let bestIdx = 0;
-            let bestDiff = Math.abs(list[0].credito - targetCredit);
-            for (let i = 1; i < list.length; i++) {
-              const diff = Math.abs(list[i].credito - targetCredit);
-              if (diff < bestDiff) {
-                bestDiff = diff;
-                bestIdx = i;
-              }
-            }
-            setIdx(bestIdx);
-          } else {
-            setIdx(Math.min(4, list.length - 1));
-          }
+        if (focusInput) {
+          triggerHighlightAndFocus();
         }
       }
     };
+
+    const handleFocusInput = () => {
+      triggerHighlightAndFocus();
+    };
+
     window.addEventListener("select-simulator-category", handleCategorySelect);
-    return () => window.removeEventListener("select-simulator-category", handleCategorySelect);
-  }, [dynamicGrupos]);
+    window.addEventListener("focus-simulator-input", handleFocusInput);
+    return () => {
+      window.removeEventListener("select-simulator-category", handleCategorySelect);
+      window.removeEventListener("focus-simulator-input", handleFocusInput);
+    };
+  }, []);
   const [idx, setIdx] = useState(4);
   const [simNome, setSimNome] = useState("");
   const [simWpp, setSimWpp] = useState("");
@@ -435,9 +441,24 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
 
   useEffect(() => {
     if (lista.length > 0) {
-      setIdx(filterPlanoGold ? 0 : Math.min(4, lista.length - 1));
+      if (pendingTargetCreditRef.current !== null) {
+        const target = pendingTargetCreditRef.current;
+        pendingTargetCreditRef.current = null;
+        let bestIdx = 0;
+        let bestDiff = Math.abs(lista[0].credito - target);
+        for (let i = 1; i < lista.length; i++) {
+          const diff = Math.abs(lista[i].credito - target);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestIdx = i;
+          }
+        }
+        setIdx(bestIdx);
+      } else {
+        setIdx(filterPlanoGold ? 0 : Math.min(4, lista.length - 1));
+      }
     }
-  }, [categoria, lista.length, filterPlanoGold]);
+  }, [categoria, lista, filterPlanoGold]);
 
   const hasBothPlans = _g.r100 !== undefined && _g.r50 !== _g.r100;
   const effectiveMode: "linear" | "reduzido" = hasBothPlans ? paymentMode : "linear";
@@ -812,7 +833,7 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
                 className="absolute -top-7 -left-4 sm:-top-8 sm:-left-5 w-16 h-16 sm:w-20 sm:h-20 -rotate-12 object-contain z-30 pointer-events-none select-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
               />
             )}
-            <div ref={simulatorRef} className={`w-full bg-[#FAF9F5] rounded-[22px] shadow-lg relative z-10 ${isFestive && !compact ? "border-2 border-[#991B1B] shadow-black/35" : "shadow-blue-500/10 border-2 border-blue-200/80"} ${compact ? "p-3 sm:p-5" : "p-5 sm:p-8"}`}>
+            <div ref={simulatorRef} className={`w-full bg-[#FAF9F5] rounded-[22px] shadow-lg relative z-10 transition-all duration-500 ${highlightSimulator ? "ring-4 ring-[#0050DC]/50 shadow-2xl" : ""} ${isFestive && !compact ? "border-2 border-[#991B1B] shadow-black/35" : "shadow-blue-500/10 border-2 border-blue-200/80"} ${compact ? "p-3 sm:p-5" : "p-5 sm:p-8"}`}>
             {compact && isBF && (
               <div className="mb-3 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600/20 via-cyan-500/20 to-amber-500/20 border border-cyan-400/40 flex items-center justify-between text-[11px] font-black uppercase text-cyan-800">
                 <span>🔥 Black das Blacks Consórcio Magalu</span>
@@ -1264,6 +1285,7 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-[16px] w-[16px] text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     </div>
                     <input 
+                      ref={nomeInputRef}
                       placeholder="Seu nome completo *" 
                       value={simNome} 
                       onChange={e => { setSimNome(e.target.value); setErrNome(false); }}

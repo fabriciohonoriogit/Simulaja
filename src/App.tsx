@@ -110,7 +110,7 @@ const AppContent = () => {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
-      {!isAdmin && !isPreCadastro && !isLandingPage && (
+      {!isAdmin && !isPreCadastro && (
         <Suspense fallback={null}>
           <AIChatbot />
         </Suspense>

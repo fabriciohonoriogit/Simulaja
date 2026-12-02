@@ -2,9 +2,10 @@ import { ArrowRight, Gift } from "lucide-react";
 
 const FinalCTA = () => {
   const scrollToSimulator = () => {
+    window.dispatchEvent(new CustomEvent("focus-simulator-input"));
     const simElement = document.getElementById("simulator");
     if (simElement) {
-      simElement.scrollIntoView({ behavior: "smooth" });
+      simElement.scrollIntoView({ behavior: "smooth", block: "center" });
     } else {
       window.location.href = "#simulator";
     }
