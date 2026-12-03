@@ -87,11 +87,11 @@ async function scrapeMaster() {
   await btnNovoRegistro.waitFor({ state: 'visible', timeout: 15000 });
 
   const [newPage] = await Promise.all([
-    context.waitForEvent('page', { timeout: 15000 }).catch(() => null),
+    context.waitForEvent('page', { timeout: 30000 }).catch(() => null),
     btnNovoRegistro.click()
   ]);
 
-  const active = newPage || page;
+  const active = newPage || context.pages().find(p => p.url().includes('registro-de-vendas')) || page;
   active.on('request', (req) => {
     if (req.url().includes('AppVendasApi')) {
       const auth = req.headers()['authorization'];
@@ -106,6 +106,7 @@ async function scrapeMaster() {
 
   console.log('2. Obtendo token...');
   const testCpf = gerarCPFValido();
+  await active.locator('#documento').waitFor({ state: 'visible', timeout: 30000 });
   await active.locator('#documento').click();
   await active.locator('#documento').pressSequentially(testCpf, { delay: 30 });
   await active.locator('#chapa').click();
