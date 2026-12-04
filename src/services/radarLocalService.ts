@@ -269,12 +269,44 @@ export async function buscarEmpresasPorCidade(params: RadarSearchParams): Promis
   const { cidade, uf, nicho, ramo, segmento, quantidade = 10 } = params;
   const cidadeFormatada = cidade.trim();
   const ufFormatada = uf.trim().toUpperCase();
-  const ramoFinal = (ramo || nicho || "Empresas e Comércio").trim();
+  const ramoFinal = (ramo || nicho || "Empresas e Comércio")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+    .trim() || "Empresas e Comércio";
   const totalDesejado = Math.min(Math.max(quantidade, 5), 20);
 
   const valorCredito = params.faixaCredito || (
     segmento === "pesados" ? 300000 : segmento === "imovel" ? 400000 : 120000
   );
+
+  // 1. Consulta via Serverless Function /api/radar-maps (execução server-side sem 401/CORS)
+  if (typeof window !== "undefined") {
+    try {
+      const apiRes = await fetch("/api/radar-maps", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cidade: cidadeFormatada,
+          uf: ufFormatada,
+          ramo: ramoFinal,
+          quantidade: totalDesejado,
+        }),
+      });
+
+      if (apiRes.ok) {
+        const apiData = await apiRes.json();
+        if (apiData?.success && Array.isArray(apiData?.empresas) && apiData.empresas.length > 0) {
+          console.log(`🗺️ [Radar Local] ${apiData.empresas.length} empresas reais obtidas via /api/radar-maps (${apiData.source}).`);
+          return apiData.empresas
+            .slice(0, totalDesejado)
+            .map((item: any, idx: number) =>
+              mapRawItemToProspect(item, idx, cidadeFormatada, ufFormatada, ramoFinal, segmento, valorCredito)
+            );
+        }
+      }
+    } catch (apiErr) {
+      console.warn("⚠️ [Radar Local] /api/radar-maps indisponível localmente, tentando fallback...", apiErr);
+    }
+  }
 
   // 1. Em ambiente local, tenta endpoint WAHA Local (que possui validação de WhatsApp)
   const isLocalHost =
