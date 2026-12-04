@@ -3,6 +3,8 @@
  * Suporta mineração em lote de 10 a 20 clientes reais por vez, sem dados fictícios.
  */
 
+import { GRUPOS, type GrupoItem } from "@/constants/simulador";
+
 export interface RadarLocalProspect {
   id: string;
   razaoSocial: string;
@@ -61,35 +63,52 @@ export const ESTADOS_BRASIL = [
   "RS", "RO", "RR", "SC", "SP", "SE", "TO"
 ];
 
-// Cálculo de parcelas de consórcio segundo regras autoritárias do SimulaJá
-export function calcularConsorcioRadar(segmento: "pesados" | "imovel" | "veiculo", valorCredito: number) {
-  let prazoMeses = 128;
-  let txAdmin = 0.15;
-  let fundoReserva = 0.02;
-  let lanceEmbutidoPct = 25;
+export function getPlanosSimuladorPorSegmento(segmento: "pesados" | "imovel" | "veiculo"): GrupoItem[] {
+  const lista = GRUPOS[segmento] || GRUPOS.imovel || [];
+  const seen = new Set<number>();
+  return lista
+    .filter((item) => !item.isPlanoGold && item.r50 > 0)
+    .filter((item) => {
+      if (seen.has(item.credito)) return false;
+      seen.add(item.credito);
+      return true;
+    })
+    .sort((a, b) => a.credito - b.credito);
+}
 
-  if (segmento === "pesados") {
-    prazoMeses = 128;
-    txAdmin = 0.15;
-    lanceEmbutidoPct = 25;
-  } else if (segmento === "imovel") {
-    prazoMeses = 200;
-    txAdmin = 0.18;
-    lanceEmbutidoPct = 30;
-  } else if (segmento === "veiculo") {
-    prazoMeses = 80;
-    txAdmin = 0.14;
-    lanceEmbutidoPct = 20;
+// Cálculo de parcelas de consórcio puxando os valores oficiais do simulador (GRUPOS)
+export function calcularConsorcioRadar(segmento: "pesados" | "imovel" | "veiculo", valorCredito: number) {
+  const planos = getPlanosSimuladorPorSegmento(segmento);
+  const lanceEmbutidoPct = segmento === "imovel" ? 30 : segmento === "pesados" ? 25 : 20;
+
+  if (planos.length > 0) {
+    let best = planos[0];
+    let bestDiff = Math.abs(best.credito - valorCredito);
+    for (const p of planos) {
+      const diff = Math.abs(p.credito - valorCredito);
+      if (diff < bestDiff) {
+        best = p;
+        bestDiff = diff;
+      }
+    }
+    return {
+      credito: best.credito,
+      grupo: best.grupo,
+      prazoMeses: best.prazo,
+      parcelaNormal: Number((best.r100 || best.r50).toFixed(2)),
+      parcela5050: Number(best.r50.toFixed(2)),
+      lanceEmbutidoPct,
+    };
   }
 
-  const custoTotal = valorCredito * (1 + txAdmin + fundoReserva);
-  const parcelaNormal = custoTotal / prazoMeses;
-  const parcela5050 = parcelaNormal * 0.5;
-
+  const prazoMeses = segmento === "pesados" ? 126 : segmento === "imovel" ? 219 : 99;
+  const parcelaNormal = (valorCredito * 1.19) / prazoMeses;
   return {
+    credito: valorCredito,
+    grupo: "",
     prazoMeses,
     parcelaNormal: Math.round(parcelaNormal * 100) / 100,
-    parcela5050: Math.round(parcela5050 * 100) / 100,
+    parcela5050: Math.round(parcelaNormal * 0.5 * 100) / 100,
     lanceEmbutidoPct,
   };
 }
@@ -165,8 +184,8 @@ function mapRawItemToProspect(
   segmento: "pesados" | "imovel" | "veiculo",
   valorCredito: number
 ): RadarLocalProspect {
-  const cred = Math.round(valorCredito * (1 + (idx % 4) * 0.1));
-  const c = calcularConsorcioRadar(segmento, cred);
+  const c = calcularConsorcioRadar(segmento, valorCredito);
+  const cred = c.credito;
   const nome = String(item.nome || item.name || "").trim();
   const endereco = String(item.endereco || item.address || "").trim() || `${cidadeFormatada} - ${ufFormatada}`;
   const cleanTel = normalizePhone(item.telefone || item.phone);

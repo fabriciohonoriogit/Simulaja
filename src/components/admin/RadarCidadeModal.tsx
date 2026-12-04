@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
 import {
   MapPin,
   Building2,
@@ -22,17 +23,28 @@ import {
   CheckSquare,
   Square,
   Phone,
-  Mail
+  Mail,
+  ImagePlus,
+  X,
+  MessageSquare,
+  RotateCcw
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { WhatsAppIcon } from "@/components/SocialIcons";
 import {
   buscarEmpresasPorCidade,
+  getPlanosSimuladorPorSegmento,
+  calcularConsorcioRadar,
   RadarLocalProspect,
   NICHOS_POPULARES,
   ESTADOS_BRASIL,
 } from "@/services/radarLocalService";
+import {
+  isWahaConfigured,
+  sendWahaFileMessage,
+  formatWahaNumber,
+} from "@/services/evolutionApiService";
 
 interface RadarCidadeModalProps {
   open: boolean;
@@ -84,6 +96,73 @@ export function RadarCidadeModal({
   const [loading, setLoading] = useState(false);
   const [prospects, setProspects] = useState<RadarLocalProspect[]>([]);
   const [salvando, setSalvando] = useState(false);
+
+  const DEFAULT_MSG_TEMPLATE =
+    "Olá! Tudo bem? Sou o Fabrício da 3PS Prospera Planejamento Patrimonial / Consórcio Magalu.\n\nVi a atuação da {empresa} em {cidade} e preparei uma simulação de carta de crédito de {credito} com meia parcela de {parcela}/mês sem juros bancários.\n\nVeja os números completos aqui:\n{link}\n\nPodemos conversar 2 minutinhos hoje?";
+  const [customMessage, setCustomMessage] = useState<string>(DEFAULT_MSG_TEMPLATE);
+  const [attachedImage, setAttachedImage] = useState<{
+    name: string;
+    dataUrl: string;
+    file: File;
+  } | null>(null);
+
+  const planosDisponiveis = getPlanosSimuladorPorSegmento(segmento);
+
+  const handleSegmentoChange = (novoSeg: "pesados" | "imovel" | "veiculo") => {
+    setSegmento(novoSeg);
+    const planos = getPlanosSimuladorPorSegmento(novoSeg);
+    if (planos.length > 0) {
+      const alvo = novoSeg === "veiculo" ? 80000 : 300000;
+      const calc = calcularConsorcioRadar(novoSeg, alvo);
+      handleCreditoChange(calc.credito, novoSeg);
+    }
+  };
+
+  const handleCreditoChange = (novoCredito: number, segOverride?: "pesados" | "imovel" | "veiculo") => {
+    const segAtivo = segOverride || segmento;
+    const calc = calcularConsorcioRadar(segAtivo, novoCredito);
+    setFaixaCredito(calc.credito);
+    setProspects((prev) =>
+      prev.map((p) => {
+        const gancho =
+          segAtivo === "pesados"
+            ? `Renovação de frota e caminhões em ${p.cidade} com carta de R$ ${calc.credito.toLocaleString("pt-BR")},00, Meia Parcela de R$ ${calc.parcela5050.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}/mês e lance embutido de ${calc.lanceEmbutidoPct}%.`
+            : segAtivo === "imovel"
+            ? `Alavancagem patrimonial para compra ou construção de sede própria em ${p.cidade} com carta de R$ ${calc.credito.toLocaleString("pt-BR")},00 e meia parcela de R$ ${calc.parcela5050.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}/mês.`
+            : `Expansão de frota leve e utilitários em ${p.cidade} com carta de R$ ${calc.credito.toLocaleString("pt-BR")},00 e meia parcela 50/50 de R$ ${calc.parcela5050.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}/mês.`;
+        return {
+          ...p,
+          segmento: segAtivo,
+          valorCredito: calc.credito,
+          prazoMeses: calc.prazoMeses,
+          parcelaNormal: calc.parcelaNormal,
+          parcela5050: calc.parcela5050,
+          lanceEmbutidoPct: calc.lanceEmbutidoPct,
+          ganchoAbordagem: gancho,
+        };
+      })
+    );
+  };
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Selecione apenas arquivos de imagem (PNG, JPG, WEBP).");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setAttachedImage({
+        name: file.name,
+        dataUrl: String(reader.result || ""),
+        file,
+      });
+      toast.success(`Imagem "${file.name}" anexada!`);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
 
   const handleBuscar = async (overrideParams?: { cidade?: string; uf?: string; segmento?: any; credito?: number; nichoId?: string }) => {
     const c = overrideParams?.cidade || cidade;
@@ -146,7 +225,7 @@ export function RadarCidadeModal({
     const n = NICHOS_POPULARES.find((item) => item.id === nichoId);
     if (n) {
       setSegmento(n.segmento);
-      setFaixaCredito(n.creditoPadrao);
+      handleCreditoChange(n.creditoPadrao, n.segmento);
     }
   };
 
@@ -250,7 +329,7 @@ export function RadarCidadeModal({
     }
   };
 
-  const handleWhatsAppSend = (p: RadarLocalProspect) => {
+  const handleWhatsAppSend = async (p: RadarLocalProspect) => {
     const segLower = (p.segmento || "").toLowerCase();
     const cat = segLower.includes("pesado") || segLower.includes("frota") || segLower.includes("caminh")
       ? "pesados"
@@ -264,13 +343,52 @@ export function RadarCidadeModal({
       origem: "radar_cidade",
       campanha: p.cidade,
     });
-    const primeiroNome = p.decisorPrincipal.split(" ")[0];
-    const saudacao = `Olá ${primeiroNome}, tudo bem? Sou o Fabrício da 3PS Prospera Planejamento Patrimonial / Consórcio Magalu.`;
-    const mensagem = `${saudacao}\n\nVi a atuação de destaque da ${p.nomeFantasia} em ${p.cidade} e preparei um estudo estratégico de expansão sem juros bancários.\n\nSimulamos para sua empresa uma carta de R$ ${p.valorCredito.toLocaleString("pt-BR")},00 com Meia Parcela de R$ ${p.parcela5050.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} até a contemplação e lance embutido de ${p.lanceEmbutidoPct}%.\n\nVeja os números da sua empresa aqui:\n${simLink}\n\nPodemos falar 2 minutinhos hoje para eu lhe apresentar os números?`;
+    const creditoFmt = `R$ ${p.valorCredito.toLocaleString("pt-BR")},00`;
+    const parcelaFmt = `R$ ${p.parcela5050.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
+    const template = customMessage.trim() || DEFAULT_MSG_TEMPLATE;
+    const mensagem = template
+      .replace(/\{empresa\}/gi, p.nomeFantasia)
+      .replace(/\{cidade\}/gi, p.cidade)
+      .replace(/\{credito\}/gi, creditoFmt)
+      .replace(/\{parcela\}/gi, parcelaFmt)
+      .replace(/\{link\}/gi, simLink);
+
+    const cleanPhone = p.telefone.replace(/\D/g, "");
+    if (!cleanPhone) {
+      toast.error("Esta empresa não possui telefone informado.");
+      return;
+    }
+
+    if (attachedImage && isWahaConfigured()) {
+      try {
+        const base64 = attachedImage.dataUrl.split(",")[1] || attachedImage.dataUrl;
+        await sendWahaFileMessage({
+          number: formatWahaNumber(cleanPhone),
+          base64,
+          mimetype: attachedImage.file.type || "image/png",
+          filename: attachedImage.name,
+          caption: mensagem,
+        });
+        toast.success(`Mensagem com imagem enviada via WhatsApp para ${p.nomeFantasia}!`);
+        return;
+      } catch (err) {
+        console.warn("Falha ao enviar via WAHA, abrindo WhatsApp Web:", err);
+      }
+    }
+
+    if (attachedImage && typeof navigator !== "undefined" && navigator.clipboard && window.ClipboardItem) {
+      try {
+        const blob = attachedImage.file;
+        await navigator.clipboard.write([new ClipboardItem({ [blob.type || "image/png"]: blob })]);
+        toast.info("Imagem copiada! Cole (Ctrl+V) na conversa do WhatsApp Web que abriu.");
+      } catch {
+        toast.info("WhatsApp Web aberto! Anexe a imagem selecionada na conversa.");
+      }
+    }
 
     const encoded = encodeURIComponent(mensagem);
-    const cleanPhone = p.telefone.replace(/\D/g, "");
-    window.open(`https://wa.me/55${cleanPhone}?text=${encoded}`, "_blank");
+    const fullPhone = cleanPhone.startsWith("55") ? cleanPhone : `55${cleanPhone}`;
+    window.open(`https://wa.me/${fullPhone}?text=${encoded}`, "_blank");
   };
 
   const selecionadosCount = prospects.filter((p) => p.selecionado).length;
@@ -396,21 +514,21 @@ export function RadarCidadeModal({
             </div>
           </div>
 
-          {/* LINHA 2: TIPO DE CRÉDITO E BOTÃO PROSPECTAR NO MAPS */}
+          {/* LINHA 2: SEGMENTO, VALOR DO SIMULADOR E BOTÃO PROSPECTAR NO MAPS */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end pt-1">
-            <div className="md:col-span-7 flex flex-wrap items-center gap-1.5">
+            <div className="md:col-span-4 flex flex-wrap items-center gap-1.5">
               <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider block w-full mb-0.5">
                 Segmento de Consórcio SimulaJá:
               </span>
               {[
-                { id: "pesados", label: "🚛 Pesados / Frotas" },
-                { id: "imovel", label: "🏢 Imóveis / Galpões" },
-                { id: "veiculo", label: "🚗 Frotas Leves" },
+                { id: "pesados", label: "🚛 Pesados" },
+                { id: "imovel", label: "🏢 Imóveis" },
+                { id: "veiculo", label: "🚗 Veículos" },
               ].map((s) => (
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => setSegmento(s.id as any)}
+                  onClick={() => handleSegmentoChange(s.id as any)}
                   className={`text-[10px] font-bold px-2.5 py-1.5 rounded-lg border transition-all ${segmento === s.id
                       ? "bg-slate-900 text-white border-slate-900 shadow-sm"
                       : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
@@ -421,7 +539,24 @@ export function RadarCidadeModal({
               ))}
             </div>
 
-            <div className="md:col-span-5">
+            <div className="md:col-span-4 space-y-1">
+              <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider block">
+                Valor da Carta (Simulador Oficial):
+              </label>
+              <select
+                value={faixaCredito}
+                onChange={(e) => handleCreditoChange(Number(e.target.value))}
+                className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {planosDisponiveis.map((plano) => (
+                  <option key={`${plano.grupo}-${plano.credito}`} value={plano.credito}>
+                    R$ {plano.credito.toLocaleString("pt-BR")} — Meia R$ {plano.r50.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} ({plano.prazo}m)
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="md:col-span-4">
               <Button
                 onClick={() => handleBuscar()}
                 disabled={loading}
@@ -436,6 +571,70 @@ export function RadarCidadeModal({
                   </>
                 )}
               </Button>
+            </div>
+          </div>
+
+          {/* MENSAGEM PERSONALIZADA E ANEXO DE IMAGEM */}
+          <div className="pt-2 border-t border-slate-200/60 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[10px] font-black uppercase text-slate-600 tracking-wider flex items-center gap-1.5">
+                <MessageSquare className="h-3.5 w-3.5 text-emerald-600" />
+                Mensagem ao Cliente (ao clicar em Chamar Decisor)
+              </span>
+              <div className="flex items-center gap-2">
+                <label className="cursor-pointer inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-blue-400 hover:text-blue-700 transition-all">
+                  <ImagePlus className="h-3.5 w-3.5 text-blue-600" />
+                  {attachedImage ? "Trocar Imagem" : "Anexar Imagem"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageSelect}
+                    className="hidden"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setCustomMessage(DEFAULT_MSG_TEMPLATE)}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-slate-800"
+                  title="Restaurar mensagem padrão"
+                >
+                  <RotateCcw className="h-3 w-3" /> Padrão
+                </button>
+              </div>
+            </div>
+
+            <Textarea
+              value={customMessage}
+              onChange={(e) => setCustomMessage(e.target.value)}
+              rows={3}
+              placeholder="Digite a mensagem para o cliente... Você pode usar {empresa}, {cidade}, {credito}, {parcela}, {link}"
+              className="bg-white text-xs text-slate-800 rounded-xl border-slate-200 resize-y"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[10px] text-slate-400">
+                Variáveis disponíveis: <code>{"{empresa}"}</code>, <code>{"{cidade}"}</code>, <code>{"{credito}"}</code>, <code>{"{parcela}"}</code>, <code>{"{link}"}</code>
+              </span>
+              {attachedImage && (
+                <div className="flex items-center gap-2 bg-white px-2.5 py-1 rounded-lg border border-blue-200">
+                  <img
+                    src={attachedImage.dataUrl}
+                    alt={attachedImage.name}
+                    className="h-6 w-6 rounded object-cover"
+                  />
+                  <span className="text-[11px] font-bold text-slate-700 max-w-[160px] truncate">
+                    {attachedImage.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setAttachedImage(null)}
+                    className="text-slate-400 hover:text-rose-600"
+                    title="Remover anexo"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
