@@ -280,11 +280,17 @@ export async function buscarEmpresasPorCidade(params: RadarSearchParams): Promis
     segmento === "pesados" ? 300000 : segmento === "imovel" ? 400000 : 120000
   );
 
-  // 1. Consulta via Serverless Function /api/radar-maps (execução server-side)
+  // 1. Consulta via Serverless Function /api/radar-maps (sempre na URL canônica com CORS liberado)
   let serverError = "";
   if (typeof window !== "undefined") {
+    const endpoint =
+      window.location.hostname === "www.oespecialistaconsorcio.com.br" ||
+      window.location.hostname === "simulaja.vercel.app"
+        ? "/api/radar-maps"
+        : "https://www.oespecialistaconsorcio.com.br/api/radar-maps";
+
     try {
-      const apiRes = await fetch("/api/radar-maps", {
+      const apiRes = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
