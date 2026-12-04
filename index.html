@@ -62,6 +62,15 @@
             }
           });
         }
+        if ('serviceWorker' in navigator) {
+          var refreshing = false;
+          navigator.serviceWorker.addEventListener('controllerchange', function() {
+            if (!refreshing) {
+              refreshing = true;
+              window.location.reload();
+            }
+          });
+        }
       })();
     </script>
     <title>O Especialista Consórcio | Planejamento para Imóveis, Carros, Motos e Investimentos</title>
