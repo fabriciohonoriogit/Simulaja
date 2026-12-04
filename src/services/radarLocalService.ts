@@ -148,6 +148,8 @@ function normalizePhone(rawPhone?: string | null): string {
   if (!rawPhone) return "";
   let cleanTel = String(rawPhone).replace(/\D/g, "");
   if (!cleanTel) return "";
+  // Rejeita telefones fictícios/placeholder (ex: 99999999, 00000000, 12345678)
+  if (/(\d)\1{6,}/.test(cleanTel) || /12345678/.test(cleanTel)) return "";
   if (!cleanTel.startsWith("55") && (cleanTel.length === 10 || cleanTel.length === 11)) {
     cleanTel = `55${cleanTel}`;
   }
@@ -278,7 +280,8 @@ export async function buscarEmpresasPorCidade(params: RadarSearchParams): Promis
     segmento === "pesados" ? 300000 : segmento === "imovel" ? 400000 : 120000
   );
 
-  // 1. Consulta via Serverless Function /api/radar-maps (execução server-side sem 401/CORS)
+  // 1. Consulta via Serverless Function /api/radar-maps (execução server-side)
+  let serverError = "";
   if (typeof window !== "undefined") {
     try {
       const apiRes = await fetch("/api/radar-maps", {
@@ -292,137 +295,23 @@ export async function buscarEmpresasPorCidade(params: RadarSearchParams): Promis
         }),
       });
 
-      if (apiRes.ok) {
-        const apiData = await apiRes.json();
-        if (apiData?.success && Array.isArray(apiData?.empresas) && apiData.empresas.length > 0) {
-          console.log(`🗺️ [Radar Local] ${apiData.empresas.length} empresas reais obtidas via /api/radar-maps (${apiData.source}).`);
-          return apiData.empresas
-            .slice(0, totalDesejado)
-            .map((item: any, idx: number) =>
-              mapRawItemToProspect(item, idx, cidadeFormatada, ufFormatada, ramoFinal, segmento, valorCredito)
-            );
-        }
-      }
-    } catch (apiErr) {
-      console.warn("⚠️ [Radar Local] /api/radar-maps indisponível localmente, tentando fallback...", apiErr);
-    }
-  }
-
-  // 1. Em ambiente local, tenta endpoint WAHA Local (que possui validação de WhatsApp)
-  const isLocalHost =
-    typeof window !== "undefined" &&
-    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
-
-  if (isLocalHost) {
-    try {
-      const res = await fetch("http://localhost:3000/api/prospects/search", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          cidade: cidadeFormatada,
-          uf: ufFormatada,
-          ramo: ramoFinal,
-          quantidade: totalDesejado,
-          segmento,
-          faixaCredito: valorCredito,
-        }),
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.success && Array.isArray(data?.prospects) && data.prospects.length > 0) {
-          console.log(`🗺️ [Radar Local] ${data.prospects.length} empresas reais obtidas via WAHA Local Maps.`);
-          return data.prospects;
-        }
-      }
-    } catch (wahaErr) {
-      console.warn("⚠️ [Radar Local] WAHA Local não respondeu na porta 3000. Consultando Google Maps...", wahaErr);
-    }
-  }
-
-  // 2. Consulta Direta via Google Search / Google Maps Grounding
-  const apiKey =
-    (import.meta as any)?.env?.VITE_GEMINI_API_KEY ||
-    "AQ.Ab8RN6K4DMA3cCraG70_iCcWufgBc_6np-TWuUbPDs7hhFhjog";
-
-  const prompt = `Você é um extrator de dados comerciais do Google Maps no Brasil.
-Busque no Google Maps e Google Search ${totalDesejado} EMPRESAS PRIVADAS REAIS e ATIVAS na cidade de "${cidadeFormatada} - ${ufFormatada}" do segmento/ramo: "${ramoFinal}".
-
-REGRAS OBRIGATÓRIAS:
-1. Retorne APENAS empresas que EXISTEM REALMENTE no Google Maps em "${cidadeFormatada} - ${ufFormatada}" (NÃO invente empresas, endereços, telefones, CNPJs ou nomes).
-2. Exclua órgãos públicos, prefeituras, postos de saúde/UBS/SUS e hospitais públicos. Foque em empresas privadas.
-3. Se não encontrar CNPJ, e-mail, site, avaliação ou nome do sócio na busca, retorne null nesses campos (NUNCA invente).
-4. Retorne APENAS JSON válido no formato abaixo, sem texto explicativo:
-{
-  "empresas": [
-    {
-      "nome": "Nome real no Google Maps",
-      "razaoSocial": null,
-      "cnpj": null,
-      "endereco": "Rua/Avenida, número, bairro, CEP, ${cidadeFormatada} - ${ufFormatada}",
-      "bairro": "Bairro real",
-      "telefone": "Telefone real encontrado no Google Maps com DDD",
-      "email": null,
-      "website": null,
-      "contato": null,
-      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=...",
-      "avaliacaoGoogle": null,
-      "totalAvaliacoes": null
-    }
-  ]
-}`;
-
-  const geminiAttempts = [
-    { model: "gemini-2.5-flash-lite", delayMs: 0 },
-    { model: "gemini-2.5-flash-lite", delayMs: 1500 },
-    { model: "gemini-3.1-flash-lite-preview", delayMs: 500 },
-  ];
-
-  let lastStatus = "";
-  for (const attempt of geminiAttempts) {
-    if (attempt.delayMs > 0) {
-      await new Promise((r) => setTimeout(r, attempt.delayMs));
-    }
-    try {
-      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${attempt.model}:generateContent?key=${apiKey}`;
-      const gRes = await fetch(geminiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          tools: [{ googleSearch: {} }],
-        }),
-      });
-
-      if (!gRes.ok) {
-        lastStatus = `HTTP ${gRes.status} (${attempt.model})`;
-        console.warn(`⚠️ [Radar Local] ${lastStatus}`);
-        continue;
-      }
-
-      const gData = await gRes.json();
-      const parts = gData?.candidates?.[0]?.content?.parts || [];
-      const rawText = parts.map((p: any) => p?.text || "").join("");
-      const empresas = parseGeminiEmpresasJson(rawText).filter(
-        (item: any) => item && item.nome && (item.endereco || item.telefone)
-      );
-
-      if (empresas.length > 0) {
-        console.log(`🗺️ [Radar Local] ${empresas.length} empresas reais obtidas via ${attempt.model} (Google Maps/Search).`);
-        return empresas
+      const apiData = await apiRes.json().catch(() => null);
+      if (apiRes.ok && apiData?.success && Array.isArray(apiData?.empresas) && apiData.empresas.length > 0) {
+        console.log(`🗺️ [Radar Local] ${apiData.empresas.length} empresas reais obtidas via /api/radar-maps (${apiData.source}).`);
+        return apiData.empresas
           .slice(0, totalDesejado)
           .map((item: any, idx: number) =>
             mapRawItemToProspect(item, idx, cidadeFormatada, ufFormatada, ramoFinal, segmento, valorCredito)
           );
       }
-      lastStatus = `Resposta vazia/sem JSON (${attempt.model})`;
-    } catch (geminiErr: any) {
-      lastStatus = geminiErr?.message || String(geminiErr);
-      console.warn(`⚠️ [Radar Local] Erro na consulta ${attempt.model}:`, geminiErr);
+      serverError = apiData?.error || `HTTP ${apiRes.status} em /api/radar-maps`;
+    } catch (apiErr: any) {
+      serverError = apiErr?.message || "Falha de rede em /api/radar-maps";
+      console.warn("⚠️ [Radar Local] /api/radar-maps indisponível:", apiErr);
     }
   }
 
-  // 3. Backup real via OpenStreetMap Nominatim (sempre dados reais, nunca fictícios)
+  // 2. Backup real via OpenStreetMap Nominatim (sempre dados reais, nunca fictícios)
   try {
     const osmEmpresas = await buscarViaOpenStreetMap(cidadeFormatada, ufFormatada, ramoFinal, totalDesejado);
     if (osmEmpresas.length > 0) {
@@ -436,6 +325,7 @@ REGRAS OBRIGATÓRIAS:
   }
 
   throw new Error(
-    `Não foi possível localizar empresas reais no Google Maps para "${ramoFinal}" em ${cidadeFormatada} - ${ufFormatada} (${lastStatus || "sem retorno"}). Tente novamente em alguns segundos.`
+    serverError ||
+      `Não foi possível localizar empresas reais no Google Maps para "${ramoFinal}" em ${cidadeFormatada} - ${ufFormatada} neste momento. Tente novamente em alguns segundos.`
   );
 }
