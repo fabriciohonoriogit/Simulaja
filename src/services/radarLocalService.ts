@@ -67,7 +67,7 @@ export function getPlanosSimuladorPorSegmento(segmento: "pesados" | "imovel" | "
   const lista = GRUPOS[segmento] || GRUPOS.imovel || [];
   const seen = new Set<number>();
   return lista
-    .filter((item) => !item.isPlanoGold && item.r50 > 0)
+    .filter((item) => !item.isPlanoGold && item.r50 > 0 && item.prazo >= 36)
     .filter((item) => {
       if (seen.has(item.credito)) return false;
       seen.add(item.credito);

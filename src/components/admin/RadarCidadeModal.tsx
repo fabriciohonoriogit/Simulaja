@@ -548,11 +548,14 @@ export function RadarCidadeModal({
                 onChange={(e) => handleCreditoChange(Number(e.target.value))}
                 className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                {planosDisponiveis.map((plano) => (
-                  <option key={`${plano.grupo}-${plano.credito}`} value={plano.credito}>
-                    R$ {plano.credito.toLocaleString("pt-BR")} — Meia R$ {plano.r50.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} ({plano.prazo}m)
-                  </option>
-                ))}
+                {planosDisponiveis.map((plano) => {
+                  const isLinear = (plano.tipoVenda || "").toUpperCase().includes("LINEAR");
+                  return (
+                    <option key={`${plano.grupo}-${plano.credito}`} value={plano.credito}>
+                      R$ {plano.credito.toLocaleString("pt-BR")} — {isLinear ? "Parcela" : "Meia"} R$ {plano.r50.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} ({plano.prazo}m)
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
