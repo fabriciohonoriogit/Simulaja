@@ -96,7 +96,11 @@ export function calcularConsorcioRadar(segmento: "pesados" | "imovel" | "veiculo
 
 function parseGeminiEmpresasJson(rawText: string): any[] {
   if (!rawText) return [];
-  const cleaned = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
+  const cleaned = rawText
+    .replace(/```json/gi, "")
+    .replace(/```/g, "")
+    .replace(/,\s*([}\]])/g, "$1")
+    .trim();
 
   try {
     const direct = JSON.parse(cleaned);
@@ -126,7 +130,18 @@ function parseGeminiEmpresasJson(rawText: string): any[] {
     }
   }
 
-  return [];
+  // Recuperação parcial: extrai objetos individuais válidos caso o JSON tenha sido truncado
+  const items: any[] = [];
+  const itemRegex = /\{[^{}]*"nome"\s*:\s*"[^"]+"[^{}]*\}/g;
+  let m: RegExpExecArray | null;
+  while ((m = itemRegex.exec(cleaned)) !== null) {
+    try {
+      items.push(JSON.parse(m[0]));
+    } catch {
+      // ignora objeto malformado
+    }
+  }
+  return items;
 }
 
 function normalizePhone(rawPhone?: string | null): string {
@@ -207,67 +222,43 @@ async function buscarViaOpenStreetMap(
   ramo: string,
   quantidade: number
 ): Promise<any[]> {
-  const safeCity = cidade.replace(/["\\]/g, "");
-  const query = `[out:json][timeout:15];area["name"~"${safeCity}",i]["admin_level"~"7|8"]->.a;(node["name"]["phone"](area.a);way["name"]["phone"](area.a);node["name"]["contact:phone"](area.a);way["name"]["contact:phone"](area.a););out center 40;`;
-
-  const res = await fetch("https://overpass-api.de/api/interpreter", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: `data=${encodeURIComponent(query)}`,
+  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(`${ramo} ${cidade} ${uf} Brasil`)}&format=json&addressdetails=1&extratags=1&limit=${Math.min(quantidade, 20)}`;
+  const res = await fetch(url, {
+    headers: { Accept: "application/json" },
   });
   if (!res.ok) return [];
-  const json = await res.json();
-  const elements = Array.isArray(json?.elements) ? json.elements : [];
+  const list = await res.json();
+  if (!Array.isArray(list)) return [];
 
-  const ramoTokens = ramo
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .split(/[^a-z0-9]+/)
-    .filter((t) => t.length >= 4);
-
-  const mapped = elements
+  return list
+    .filter((el: any) => el && (el.name || el.display_name))
+    .slice(0, quantidade)
     .map((el: any) => {
-      const tags = el.tags || {};
-      const nome = tags.name;
-      if (!nome) return null;
-      const phone = tags.phone || tags["contact:phone"] || tags["contact:whatsapp"] || "";
-      const street = tags["addr:street"] || "";
-      const num = tags["addr:housenumber"] || "";
-      const suburb = tags["addr:suburb"] || "";
-      const postcode = tags["addr:postcode"] || "";
-      const enderecoParts = [
-        street ? (num ? `${street}, ${num}` : street) : "",
-        suburb,
-        postcode,
-        `${cidade} - ${uf}`,
-      ].filter(Boolean);
-
-      const categoryText = `${nome} ${tags.amenity || ""} ${tags.shop || ""} ${tags.office || ""} ${tags.healthcare || ""} ${tags.industrial || ""}`
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
-
-      const score = ramoTokens.reduce((acc, tok) => (categoryText.includes(tok) ? acc + 1 : acc), 0);
+      const nome = el.name || String(el.display_name).split(",")[0].trim();
+      const addr = el.address || {};
+      const street = addr.road || "";
+      const num = addr.house_number || "";
+      const suburb = addr.suburb || addr.neighbourhood || "";
+      const city = addr.city || addr.town || addr.municipality || cidade;
+      const postcode = addr.postcode || "";
+      const endereco =
+        [street ? (num ? `${street}, ${num}` : street) : "", suburb, postcode, `${city} - ${uf}`]
+          .filter(Boolean)
+          .join(" - ") || el.display_name;
 
       return {
         nome,
-        endereco: enderecoParts.join(" - "),
+        endereco,
         bairro: suburb,
-        telefone: phone,
-        email: tags.email || tags["contact:email"] || null,
-        website: tags.website || tags["contact:website"] || null,
+        telefone: el.extratags?.phone || el.extratags?.["contact:phone"] || el.extratags?.["contact:whatsapp"] || "",
+        email: el.extratags?.email || el.extratags?.["contact:email"] || null,
+        website: el.extratags?.website || el.extratags?.["contact:website"] || null,
         googleMapsUrl:
           el.lat && el.lon
             ? `https://www.google.com/maps/search/?api=1&query=${el.lat},${el.lon}`
             : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nome} ${cidade} ${uf}`)}`,
-        _score: score,
       };
-    })
-    .filter(Boolean)
-    .sort((a: any, b: any) => b._score - a._score);
-
-  return mapped.slice(0, quantidade);
+    });
 }
 
 /**
@@ -349,15 +340,19 @@ REGRAS OBRIGATÓRIAS:
   ]
 }`;
 
-  const geminiModels = [
-    "gemini-2.5-flash-lite",
-    "gemini-3.1-flash-lite-preview",
-    "gemini-2.5-flash",
+  const geminiAttempts = [
+    { model: "gemini-2.5-flash-lite", delayMs: 0 },
+    { model: "gemini-2.5-flash-lite", delayMs: 1500 },
+    { model: "gemini-3.1-flash-lite-preview", delayMs: 500 },
   ];
 
-  for (const model of geminiModels) {
+  let lastStatus = "";
+  for (const attempt of geminiAttempts) {
+    if (attempt.delayMs > 0) {
+      await new Promise((r) => setTimeout(r, attempt.delayMs));
+    }
     try {
-      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${attempt.model}:generateContent?key=${apiKey}`;
       const gRes = await fetch(geminiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -368,7 +363,8 @@ REGRAS OBRIGATÓRIAS:
       });
 
       if (!gRes.ok) {
-        console.warn(`⚠️ [Radar Local] Modelo ${model} retornou HTTP ${gRes.status}`);
+        lastStatus = `HTTP ${gRes.status} (${attempt.model})`;
+        console.warn(`⚠️ [Radar Local] ${lastStatus}`);
         continue;
       }
 
@@ -380,19 +376,21 @@ REGRAS OBRIGATÓRIAS:
       );
 
       if (empresas.length > 0) {
-        console.log(`🗺️ [Radar Local] ${empresas.length} empresas reais obtidas via ${model} (Google Maps/Search).`);
+        console.log(`🗺️ [Radar Local] ${empresas.length} empresas reais obtidas via ${attempt.model} (Google Maps/Search).`);
         return empresas
           .slice(0, totalDesejado)
           .map((item: any, idx: number) =>
             mapRawItemToProspect(item, idx, cidadeFormatada, ufFormatada, ramoFinal, segmento, valorCredito)
           );
       }
-    } catch (geminiErr) {
-      console.warn(`⚠️ [Radar Local] Erro na consulta ${model}:`, geminiErr);
+      lastStatus = `Resposta vazia/sem JSON (${attempt.model})`;
+    } catch (geminiErr: any) {
+      lastStatus = geminiErr?.message || String(geminiErr);
+      console.warn(`⚠️ [Radar Local] Erro na consulta ${attempt.model}:`, geminiErr);
     }
   }
 
-  // 3. Backup real via OpenStreetMap Overpass API (sempre dados reais, nunca fictícios)
+  // 3. Backup real via OpenStreetMap Nominatim (sempre dados reais, nunca fictícios)
   try {
     const osmEmpresas = await buscarViaOpenStreetMap(cidadeFormatada, ufFormatada, ramoFinal, totalDesejado);
     if (osmEmpresas.length > 0) {
@@ -406,6 +404,6 @@ REGRAS OBRIGATÓRIAS:
   }
 
   throw new Error(
-    `Não foi possível localizar empresas reais no Google Maps para "${ramoFinal}" em ${cidadeFormatada} - ${ufFormatada} neste momento. Tente novamente em instantes ou refine o ramo.`
+    `Não foi possível localizar empresas reais no Google Maps para "${ramoFinal}" em ${cidadeFormatada} - ${ufFormatada} (${lastStatus || "sem retorno"}). Tente novamente em alguns segundos.`
   );
 }
