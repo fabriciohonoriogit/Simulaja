@@ -24,6 +24,7 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { WhatsAppIcon } from "@/components/SocialIcons";
+import { buscarEmpresasPorCidade } from "@/services/radarLocalService";
 
 export interface VibeProspect {
   id: string;
@@ -94,19 +95,46 @@ export function VibeProspectingModal({
     setProspects([]);
 
     try {
-      await new Promise((r) => setTimeout(r, 1200));
-
       const lower = activePrompt.toLowerCase();
-      const isPesados = lower.includes("caminh") || lower.includes("frot") || lower.includes("pesad") || lower.includes("transp");
+      const isPesados = lower.includes("caminh") || lower.includes("frot") || lower.includes("pesad") || lower.includes("transp") || lower.includes("oficin");
       const isImovel = lower.includes("imóv") || lower.includes("imov") || lower.includes("clín") || lower.includes("clin") || lower.includes("médic") || lower.includes("medic") || lower.includes("galp");
       
       const segmento = isPesados ? "pesados" : isImovel ? "imovel" : "veiculo";
-      const totalItens = Math.min(Math.max(qtd, 10), 20);
+      const totalItens = Math.min(Math.max(qtd, 5), 20);
 
-      const list = gerarVibeProspectsLote(segmento, totalItens, activePrompt);
+      const cidadesConhecidas = ["Paranaguá", "Curitiba", "São José dos Pinhais", "Londrina", "Maringá", "Cascavel", "Ponta Grossa", "Joinville", "Florianópolis", "São Paulo"];
+      const cidadeMatch = cidadesConhecidas.find((c) => lower.includes(c.toLowerCase())) || "Curitiba";
+
+      const reais = await buscarEmpresasPorCidade({
+        cidade: cidadeMatch,
+        uf: "PR",
+        nicho: activePrompt,
+        ramo: activePrompt,
+        segmento,
+        quantidade: totalItens,
+      });
+
+      const list: VibeProspect[] = reais.map((r) => ({
+        id: r.id,
+        nome: r.decisorPrincipal || r.nomeFantasia,
+        cargo: r.decisorPrincipal ? "Sócio / Contato" : "Empresa no Google Maps",
+        empresa: r.nomeFantasia,
+        cidade: r.cidade,
+        uf: r.uf,
+        telefone: r.telefone,
+        email: r.email || "",
+        segmento: r.segmento,
+        valorCredito: r.valorCredito,
+        prazoMeses: r.prazoMeses,
+        parcela5050: r.parcela5050,
+        temperatura: "quente",
+        ganchoAbordagem: r.ganchoAbordagem,
+        selecionado: true,
+      }));
+
       setProspects(list);
 
-      toast.success(`⚡ ${list.length} decisores mapeados via Vibe Prospecting!`);
+      toast.success(`⚡ ${list.length} empresas reais mapeadas via Google Maps!`);
     } catch (err: any) {
       console.error(err);
       toast.error("Erro na prospecção: " + err.message);
@@ -493,79 +521,4 @@ export function VibeProspectingModal({
       </DialogContent>
     </Dialog>
   );
-}
-
-function gerarVibeProspectsLote(
-  segmento: "pesados" | "imovel" | "veiculo",
-  quantidade: number,
-  prompt: string
-): VibeProspect[] {
-  const listaPesados = [
-    { nome: "Marcos Aurélio Silveira", cargo: "Diretor de Operações", empresa: "TransLitoral Logística & Cargas", cidade: "Paranaguá", cred: 250000, p5050: 1362.47 },
-    { nome: "Ricardo Pires Fagundes", cargo: "Sócio-Proprietário", empresa: "RP Transportes Rodoviários", cidade: "Curitiba", cred: 300000, p5050: 1634.97 },
-    { nome: "Eduardo Camargo Mendes", cargo: "Gerente de Frota", empresa: "Expresso Sul Cargas", cidade: "São José dos Pinhais", cred: 200000, p5050: 1089.98 },
-    { nome: "Carlos Roberto Antunes", cargo: "Diretor de Logística", empresa: "TransParaná Bitrens", cidade: "Curitiba", cred: 350000, p5050: 1907.46 },
-    { nome: "Fernando Bezerra Pinto", cargo: "CFO & Sócio", empresa: "AgroCargas Grãos do Sul", cidade: "Cascavel", cred: 400000, p5050: 2179.95 },
-    { nome: "Alexandre Fontana", cargo: "Diretor Geral", empresa: "VeloSul Logística de Cargas", cidade: "Londrina", cred: 280000, p5050: 1525.97 },
-    { nome: "Juliano Cezar Ramos", cargo: "Gerente Operacional", empresa: "RodoLitoral Pesados", cidade: "Paranaguá", cred: 320000, p5050: 1743.96 },
-    { nome: "Valdir Pires Fagundes", cargo: "Sócio-Administrador", empresa: "Sul Grãos Transportes", cidade: "Maringá", cred: 350000, p5050: 1907.46 },
-    { nome: "Marcelo Henrique Diniz", cargo: "Diretor de Frota", empresa: "Nova Era Transportes", cidade: "Ponta Grossa", cred: 300000, p5050: 1634.97 },
-    { nome: "Guilherme Bastos Neto", cargo: "Gerente de Suprimentos", empresa: "Rodoviário Serrano", cidade: "Curitiba", cred: 220000, p5050: 1198.98 },
-    { nome: "Lucas Farias Prado", cargo: "Sócio", empresa: "Rota Expressa Pesados", cidade: "São José dos Pinhais", cred: 260000, p5050: 1416.97 },
-    { nome: "Roberto Silveira Junior", cargo: "Diretor de Operações", empresa: "Aliança Operadora Logística", cidade: "Curitiba", cred: 380000, p5050: 2070.96 },
-    { nome: "Renato Gusmão", cargo: "Sócio-Diretor", empresa: "Vale do Sol Transportes", cidade: "Cascavel", cred: 300000, p5050: 1634.97 },
-    { nome: "Fabiano Castilho", cargo: "CFO", empresa: "Progresso Log & Cargas", cidade: "Maringá", cred: 450000, p5050: 2452.45 },
-    { nome: "André Villas-Bôas", cargo: "Diretor Executivo", empresa: "Pontual Cargas e Carretas", cidade: "Londrina", cred: 320000, p5050: 1743.96 },
-    { nome: "Sérgio Murilo Costa", cargo: "Gerente de Manutenção", empresa: "Rodoviário Líder", cidade: "Curitiba", cred: 240000, p5050: 1307.98 },
-    { nome: "Paulo Ricardo Meira", cargo: "Sócio-Proprietário", empresa: "União Pesados do Brasil", cidade: "Ponta Grossa", cred: 360000, p5050: 1961.96 },
-    { nome: "Henrique Dornelles", cargo: "Diretor Financeiro", empresa: "RodoMaster Logística S/A", cidade: "Curitiba", cred: 500000, p5050: 2724.94 },
-    { nome: "Clodoaldo Peixoto", cargo: "Gerente Geral", empresa: "Titan Equipamentos Pesados", cidade: "São José dos Pinhais", cred: 290000, p5050: 1580.47 },
-    { nome: "Wagner Antunes Moreira", cargo: "Sócio", empresa: "Expresso Sul Cargas Integradas", cidade: "Paranaguá", cred: 310000, p5050: 1689.47 },
-  ];
-
-  const listaImovel = [
-    { nome: "Dr. André Villas-Bôas", cargo: "Médico Cardiologista", empresa: "Instituto Cardio Vida", cidade: "Curitiba", cred: 400000, p5050: 1774.20 },
-    { nome: "Carla Esteves Vasconcelos", cargo: "Sócia-Diretora", empresa: "Vasconcelos Engenharia", cidade: "Paranaguá", cred: 320000, p5050: 1512.44 },
-    { nome: "Marcelo Henrique Diniz", cargo: "Sócio-Administrador", empresa: "Diniz Agro & Galpões", cidade: "Campo Largo", cred: 500000, p5050: 2217.75 },
-    { nome: "Dr. Guilherme Saldanha", cargo: "Diretor Clínico", empresa: "Clínica Médica Integrada", cidade: "Curitiba", cred: 450000, p5050: 1995.98 },
-    { nome: "Ricardo Tavares Monteiro", cargo: "Sócio-Diretor", empresa: "Engecons Incorporações", cidade: "Curitiba", cred: 600000, p5050: 2661.30 },
-    { nome: "Eduardo Barcellos de Mello", cargo: "Investidor Imobiliário", empresa: "Polo Galpões & Terminais", cidade: "São José dos Pinhais", cred: 550000, p5050: 2439.53 },
-    { nome: "Dra. Patrícia Silveira", cargo: "Sócia-Fundadora", empresa: "Vida Diagnósticos Laboratoriais", cidade: "Curitiba", cred: 380000, p5050: 1685.49 },
-    { nome: "Arthur Nogueira Prado", cargo: "Diretor de Expansão", empresa: "Horizonte Empreendimentos", cidade: "Maringá", cred: 500000, p5050: 2217.75 },
-    { nome: "Dr. Marcelo Castilho", cargo: "Cirurgião Plástico", empresa: "San Raphael Saúde Integrada", cidade: "Londrina", cred: 420000, p5050: 1862.91 },
-    { nome: "Fabiano Pires Fagundes", cargo: "Sócio-Administrador", empresa: "Habitar Incorporações Urbanas", cidade: "Cascavel", cred: 480000, p5050: 2129.04 },
-    { nome: "Leonardo Magalhães", cargo: "Diretor Financeiro", empresa: "Prime Corporate Centers", cidade: "Curitiba", cred: 700000, p5050: 3104.85 },
-    { nome: "Gustavo Henrique Lima", cargo: "Sócio-Proprietário", empresa: "Nova Cidade Loteamentos", cidade: "Ponta Grossa", cred: 520000, p5050: 2306.46 },
-    { nome: "Dra. Beatriz Carvalho", cargo: "Médica Oftalmologista", empresa: "Policlínica Santa Clara", cidade: "Curitiba", cred: 390000, p5050: 1729.85 },
-    { nome: "Claudio Marcio Fontana", cargo: "Diretor de Operações", empresa: "Sul Armazéns Gerais", cidade: "Paranaguá", cred: 650000, p5050: 2883.08 },
-    { nome: "Juliana Esteves", cargo: "Administradora de Bens", empresa: "Bella Vista Patrimonial", cidade: "Curitiba", cred: 430000, p5050: 1907.27 },
-    { nome: "Henrique Dornelles", cargo: "Sócio-Investidor", empresa: "Master Hub Imobiliário", cidade: "Curitiba", cred: 580000, p5050: 2572.59 },
-    { nome: "Dr. Fernando Bezerra", cargo: "Médico Ortopedista", empresa: "Platinum Consultórios", cidade: "Londrina", cred: 360000, p5050: 1596.78 },
-    { nome: "Valdir Antunes", cargo: "Sócio-Administrador", empresa: "Park Condomínios Industriais", cidade: "São José dos Pinhais", cred: 800000, p5050: 3548.40 },
-    { nome: "Rogério Camargo", cargo: "Diretor Comercial", empresa: "Terra Viva Urbanismo", cidade: "Curitiba", cred: 510000, p5050: 2262.11 },
-    { nome: "Dra. Renata Vasconcelos", cargo: "Diretora Clínica", empresa: "Ágora Medicina e Diagnóstico", cidade: "Maringá", cred: 440000, p5050: 1951.62 },
-  ];
-
-  const pool = segmento === "pesados" ? listaPesados : listaImovel;
-  const selecionados = pool.slice(0, quantidade);
-
-  return selecionados.map((item, idx) => ({
-    id: `vp-${idx + 1}-${Math.random().toString(36).substring(2, 6)}`,
-    nome: item.nome,
-    cargo: item.cargo,
-    empresa: item.empresa,
-    cidade: item.cidade,
-    uf: "PR",
-    telefone: `419${String(8100 + (idx * 173) % 1800).padStart(4, "0")}${String(1000 + (idx * 317) % 8900).padStart(4, "0")}`,
-    email: `${item.nome.split(" ")[0].toLowerCase()}@${item.empresa.toLowerCase().replace(/[^a-z0-9]/g, "")}.com.br`,
-    segmento,
-    valorCredito: item.cred,
-    prazoMeses: segmento === "pesados" ? 128 : 200,
-    parcela5050: item.p5050,
-    temperatura: idx % 3 === 0 ? "quente" : "morno",
-    ganchoAbordagem: segmento === "pesados"
-      ? `Redução de custo de aquisição na frota sem descapitalizar o caixa operacional, com Meia Parcela de R$ ${item.p5050.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} e opção de lance embutido de 25%.`
-      : `Alavancagem patrimonial para sede própria comercial em ${item.cidade} com carta de R$ ${item.cred.toLocaleString("pt-BR")},00 no plano 50/50.`,
-    selecionado: true,
-  }));
 }
