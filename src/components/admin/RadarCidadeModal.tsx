@@ -540,25 +540,43 @@ export function RadarCidadeModal({
                         <span className="text-sm font-black text-slate-900">
                           {p.nomeFantasia}
                         </span>
-                        <Badge variant="outline" className="text-[10px] font-bold text-slate-600 bg-white">
-                          CNPJ: {p.cnpj}
-                        </Badge>
-                        <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[9px] font-black uppercase">
-                          <ShieldCheck className="h-3 w-3 mr-1" /> Ativa na Receita
-                        </Badge>
+                        {p.cnpj ? (
+                          <>
+                            <Badge variant="outline" className="text-[10px] font-bold text-slate-600 bg-white">
+                              CNPJ: {p.cnpj}
+                            </Badge>
+                            <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[9px] font-black uppercase">
+                              <ShieldCheck className="h-3 w-3 mr-1" /> Ativa na Receita
+                            </Badge>
+                          </>
+                        ) : (
+                          <Badge className="bg-blue-50 text-blue-700 border-blue-200 text-[9px] font-black uppercase">
+                            <MapPin className="h-3 w-3 mr-1" /> Google Maps
+                          </Badge>
+                        )}
                         {p.avaliacaoGoogle && (
                           <span className="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                            ⭐ {p.avaliacaoGoogle} ({p.totalAvaliacoes} no Maps)
+                            ⭐ {p.avaliacaoGoogle}{p.totalAvaliacoes ? ` (${p.totalAvaliacoes} no Maps)` : ""}
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-slate-500 font-mono">
-                        Razão Social: {p.razaoSocial} • Capital:{" "}
-                        <b className="text-slate-800">
-                          {p.capitalSocial.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-                        </b>
-                      </p>
+                      {(p.razaoSocial && p.razaoSocial !== p.nomeFantasia || p.capitalSocial > 0) && (
+                        <p className="text-xs text-slate-500 font-mono">
+                          {p.razaoSocial && p.razaoSocial !== p.nomeFantasia && (
+                            <>Razão Social: {p.razaoSocial}</>
+                          )}
+                          {p.razaoSocial && p.razaoSocial !== p.nomeFantasia && p.capitalSocial > 0 && " • "}
+                          {p.capitalSocial > 0 && (
+                            <>
+                              Capital:{" "}
+                              <b className="text-slate-800">
+                                {p.capitalSocial.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                              </b>
+                            </>
+                          )}
+                        </p>
+                      )}
 
                       {/* CONTATO / SÓCIO (SOMENTE SE HOUVER SÓCIO REAL) */}
                       {(() => {
