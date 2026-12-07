@@ -53,7 +53,7 @@ async function scrapeMaster() {
   console.log('=== RASPAGEM MASTER MAGALU COM PZ 5-240/300 ===');
   const browser = await chromium.launch({
     channel: 'msedge',
-    headless: true,
+    headless: false,
     args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu']
   });
   const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
@@ -70,9 +70,10 @@ async function scrapeMaster() {
   });
 
   console.log('1. Autenticando...');
-  await page.goto('https://portal.consorciomagalu.com.br/portal-consorcio/login', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(1500);
+  await page.goto('https://portal.consorciomagalu.com.br/portal-consorcio/login', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+  await page.waitForTimeout(2000);
 
+  await page.getByPlaceholder('Filial').first().waitFor({ state: 'visible', timeout: 45000 });
   await page.getByPlaceholder('Filial').first().fill('10826');
   await page.getByPlaceholder('Chapa').first().fill('918260');
   await page.getByPlaceholder('Senha').first().fill('Magalu5177*');
@@ -114,15 +115,40 @@ async function scrapeMaster() {
   await active.keyboard.press('Tab');
   await active.waitForTimeout(1500);
 
-  await active.evaluate(() => {
-    document.querySelector('button[type="submit"]')?.click();
+  await active.getByRole('button', { name: 'Continuar' }).first().click().catch(async () => {
+    await active.evaluate(() => document.querySelector('button[type="submit"]')?.click());
   });
-  await active.waitForTimeout(3500);
+  for (let w = 0; w < 20 && !authToken; w++) {
+    await active.waitForTimeout(500);
+  }
 
   if (!authToken) {
     throw new Error('Não foi possível obter authToken!');
   }
   console.log('AuthToken obtido com sucesso!');
+
+  const fetchInBrowser = async (url, options, retries = 3) => {
+    for (let i = 0; i < retries; i++) {
+      try {
+        const result = await active.evaluate(async ({ u, opts }) => {
+          const r = await fetch(u, opts);
+          const text = await r.text();
+          return { status: r.status, text };
+        }, { u: url, opts: options });
+        if (result.text.trim().startsWith('<')) {
+          throw new Error(`HTTP ${result.status} HTML response`);
+        }
+        return JSON.parse(result.text);
+      } catch (e) {
+        if (i === retries - 1) {
+          console.warn(`[WARN] Falha em ${url}: ${e.message}`);
+          return { data: [] };
+        }
+        await new Promise(r => setTimeout(r, 600 * (i + 1)));
+      }
+    }
+    return { data: [] };
+  };
 
   const headers = {
     'Authorization': authToken,
@@ -150,8 +176,7 @@ async function scrapeMaster() {
 
     // 1. Buscar tipos de venda (excluindo Funcionário e Silver)
     const urlTipos = `${baseUrl}/vendas/detalhes/tipos-venda?IdProduto=${prod.idProduto}&IdSubProduto=${prod.idSubProduto}&SnFuncionario=N&IdEmpresa=1&IdPontoVenda=10933&IdComissionado=191393`;
-    const resTipos = await fetch(urlTipos, { headers });
-    const dataTipos = await resTipos.json();
+    const dataTipos = await fetchInBrowser(urlTipos, { headers });
     const tipos = (dataTipos.data || []).filter(t => {
       const nome = (t.nmTipoVendaGrupo || '').toUpperCase();
       return t.snFuncionario !== 'S' &&
@@ -167,7 +192,7 @@ async function scrapeMaster() {
 
     for (const tipo of tipos) {
       // Buscar bens disponíveis com pzVendaInicial: 5 e pzVendaFinal: prod.pzMax
-      const resBens = await fetch(`${baseUrl}/vendas/grupos-creditos/bens-disponiveis`, {
+      const dataBens = await fetchInBrowser(`${baseUrl}/vendas/grupos-creditos/bens-disponiveis`, {
         method: 'POST',
         headers,
         body: JSON.stringify({
@@ -182,14 +207,12 @@ async function scrapeMaster() {
           vlCreditoFinal: 2500000
         })
       });
-
-      const dataBens = await resBens.json();
       const listaBens = dataBens.data || [];
       console.log(`Tipo ${tipo.idTipoVendaGrupo} (${tipo.nmTipoVendaGrupo.trim()}): ${listaBens.length} bens.`);
 
       for (const bem of listaBens) {
         // Consultar grupos disponíveis para este bem com pzVendaInicial: 5 e pzVendaFinal: prod.pzMax
-        const dataGrupos = await fetchJsonWithRetry(`${baseUrl}/vendas/grupos-creditos/grupos-disponiveis`, {
+        const dataGrupos = await fetchInBrowser(`${baseUrl}/vendas/grupos-creditos/grupos-disponiveis`, {
           method: 'POST',
           headers,
           body: JSON.stringify({
