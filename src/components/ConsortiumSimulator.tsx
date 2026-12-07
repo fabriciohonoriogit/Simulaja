@@ -765,14 +765,14 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
     >
       <style>{sliderThumbStyles}</style>
 
-      {/* Background Deep Gradient matching the image */}
+      {/* Background Azul Magalu sólido */}
       {!compact && !isInternal && !isFestive && (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#021024] via-[#051f3e] to-[#042817] z-0 pointer-events-none" />
+        <div className="absolute inset-0 bg-[#0055B8] z-0 pointer-events-none" />
       )}
 
       {/* Background Azul apenas fora do tema festivo */}
       {!compact && isInternal && !isFestive && (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#021024] via-[#051f3e] to-[#042817] z-0 pointer-events-none overflow-hidden">
+        <div className="absolute inset-0 bg-[#0055B8] z-0 pointer-events-none overflow-hidden">
           <BlueParticlesBackground />
         </div>
       )}
@@ -906,7 +906,7 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
                         setFilterPlanoGold(false);
                         setPaymentMode('reduzido');
                       }}
-                      className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all duration-200 ${!filterPlanoGold && effectiveMode === 'reduzido' ? 'bg-[#0f2044] text-white shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                      className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all duration-200 ${!filterPlanoGold && effectiveMode === 'reduzido' ? 'bg-[#0066CC] text-white shadow-[0_4px_12px_rgba(0,102,204,0.35)]' : 'text-slate-500 hover:text-[#0055B8] hover:shadow-sm'}`}
                     >
                       Reduzido (50%)
                     </button>
@@ -915,7 +915,7 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
                         setFilterPlanoGold(false);
                         setPaymentMode('linear');
                       }}
-                      className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all duration-200 ${!filterPlanoGold && effectiveMode === 'linear' ? 'bg-[#0f2044] text-white shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                      className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all duration-200 ${!filterPlanoGold && effectiveMode === 'linear' ? 'bg-[#0066CC] text-white shadow-[0_4px_12px_rgba(0,102,204,0.35)]' : 'text-slate-500 hover:text-[#0055B8] hover:shadow-sm'}`}
                     >
                       Linear
                     </button>
@@ -944,8 +944,8 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
                     setFilterPlanoGold(false);
                   }}
                   className={`px-3 py-1.5 rounded-full text-[10px] font-bold transition-all border ${categoria === cat.id
-                    ? 'bg-[#0f2044] text-white border-[#0f2044]' 
-                    : 'bg-slate-50 text-slate-400 border-slate-200 hover:border-[#0f2044] hover:text-[#0f2044]'
+                    ? 'bg-[#0066CC] text-white border-[#0066CC] shadow-[0_4px_12px_rgba(0,102,204,0.35)]' 
+                    : 'bg-white text-slate-600 border-slate-200 shadow-sm hover:shadow-md hover:border-[#0086FF] hover:text-[#0055B8]'
                     }`}
                 >
                   <div className="flex items-center gap-1.5">
@@ -998,17 +998,17 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
                 ) : null}
                 <div className={`rounded-2xl ${compact ? "p-3 sm:p-4 mb-3" : "p-5 mb-5"} text-center relative overflow-hidden shadow-lg border-2 ${
                   isBF 
-                    ? "border-cyan-400/90 bg-gradient-to-br from-cyan-50/70 via-slate-50 to-pink-50/40 shadow-[0_0_25px_rgba(0,229,255,0.2)]" 
-                    : "border-emerald-300/80 bg-gradient-to-br from-emerald-50 via-green-50/60 to-emerald-100/50"
+                    ? "border-cyan-400/90 bg-slate-50 shadow-[0_0_25px_rgba(0,229,255,0.2)]" 
+                    : "border-blue-200 bg-[#F0F7FF]"
                 }`}>
                   <div className={`absolute top-0 left-0 right-0 h-[4px] ${
-                    isBF ? "bg-gradient-to-r from-cyan-400 via-pink-500 to-cyan-400 animate-pulse" : "bg-gradient-to-r from-emerald-500 via-green-400 to-emerald-600"
+                    isBF ? "bg-cyan-500" : "bg-[#F58220]"
                   }`} />
-                  <p className={`text-[0.65rem] font-black uppercase tracking-widest mb-1 ${isBF ? "text-cyan-900 flex items-center justify-center gap-1.5 flex-wrap" : "text-emerald-800"}`}>
-                    {isBF && <span className="text-pink-600 font-extrabold mr-1">🔥 BLACK DAS BLACKS MAGALU ·</span>}
-                    {g.isPlanoGold ? (isLinear ? "Plano Golden Linear" : (g.tipoVenda ?? "PLANO GOLD")) : (isLinear ? "Parcela Linear" : "Parcela reduzida 50%")} <span className={`${isBF ? "text-cyan-700" : "text-emerald-600"} font-normal`}>· {g.isPlanoGold ? "golden" : (isLinear ? "integral" : "até a contemplação")}</span>
+                  <p className={`text-[0.65rem] font-black uppercase tracking-widest mb-1.5 inline-block px-3 py-0.5 rounded-full shadow-sm ${isBF ? "bg-cyan-700 text-white flex items-center justify-center gap-1.5 flex-wrap" : "bg-[#F58220] text-white"}`}>
+                    {isBF && <span className="text-amber-300 font-extrabold mr-1">🔥 BLACK DAS BLACKS MAGALU ·</span>}
+                    {g.isPlanoGold ? (isLinear ? "Plano Golden Linear" : (g.tipoVenda ?? "PLANO GOLD")) : (isLinear ? "Parcela Linear" : "Parcela reduzida 50%")} <span className="font-semibold opacity-95">· {g.isPlanoGold ? "golden" : (isLinear ? "integral" : "até a contemplação")}</span>
                   </p>
-                  <p className={`${compact ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"} font-black font-mono drop-shadow-sm ${isBF ? "text-[#0f2044]" : "text-emerald-700"}`}>
+                  <p className={`${compact ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"} font-black font-mono drop-shadow-sm text-[#0055B8]`}>
                     {fmtFull(selectedInstallment)}
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mt-3">
@@ -1020,7 +1020,7 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
                       ...(isInternal && tx !== undefined ? [{ label: "Tx Adm", value: `${tx}%` }] : []),
                       ...(isInternal && fr !== undefined ? [{ label: "F. Reserva", value: `${fr}%` }] : [])
                     ].map((m) => (
-                      <div key={m.label} className="bg-white/90 backdrop-blur-sm rounded-xl py-2 px-1.5 text-center border border-emerald-200/60 shadow-sm hover:shadow-md transition-all">
+                      <div key={m.label} className="bg-white rounded-xl py-2 px-1.5 text-center border border-blue-100 shadow-sm hover:shadow-md transition-all">
                         <p className="text-[0.55rem] font-bold uppercase tracking-wider mb-0.5 text-slate-500 truncate">{m.label}</p>
                         <p className="text-xs font-black text-slate-800 font-mono truncate">{m.value}</p>
                       </div>
@@ -1314,7 +1314,7 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
                 <button
                   onClick={confirmarSimulacao}
                   disabled={bloqueado}
-                  className={`w-full ${compact ? 'py-3' : 'py-3.5'} rounded-xl text-sm font-black uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-all disabled:opacity-45 disabled:cursor-not-allowed text-white shadow-lg active:scale-95 ${isInternal ? 'bg-[#0086FF] hover:bg-[#0074E0]' : 'bg-[#FF7A00] hover:bg-[#FF8B1F]'}`}
+                  className={`w-full ${compact ? 'py-3' : 'py-3.5'} rounded-xl text-sm font-black uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-all disabled:opacity-45 disabled:cursor-not-allowed text-white active:scale-95 ${isInternal ? 'bg-[#0066CC] hover:bg-[#0055B8] shadow-[0_6px_18px_rgba(0,102,204,0.35)] hover:shadow-[0_8px_22px_rgba(0,102,204,0.45)]' : 'bg-[#F58220] hover:bg-[#D96508] shadow-[0_6px_18px_rgba(245,130,32,0.4)] hover:shadow-[0_8px_24px_rgba(245,130,32,0.55)]'}`}
                 >
                   <ArrowRight className="w-4 h-4" />
                   {isInternal ? "Registrar Simulação" : "Ver Estratégia"}
@@ -1346,10 +1346,10 @@ const ConsortiumSimulator = ({ overrideConfig, isInternal, compact = false, onSi
                 </div>
                 
                 <div className="p-5 space-y-4">
-                  <div className="bg-green-50 border-2 border-green-200 rounded-xl p-4 text-center">
-                    <p className="text-[0.65rem] uppercase tracking-wider mb-1 font-bold text-green-700">{isLinear ? "Parcela Linear (Integral)" : "Parcela Reduzida (50%)"}</p>
-                    <p className="text-3xl font-black text-[#16a34a]" style={{ fontFamily: "monospace" }}>{fmtFull(isLinear ? (resultado.r100 ?? resultado.r50) : resultado.r50)}</p>
-                    <p className="text-[0.6rem] text-green-600 mt-1 uppercase font-medium">{isLinear ? "Investimento planejado" : "Investimento inteligente até a contemplação"}</p>
+                  <div className="bg-[#F0F7FF] border-2 border-blue-200 rounded-xl p-4 text-center shadow-sm">
+                    <span className="inline-block px-3 py-0.5 rounded-full bg-[#F58220] text-white text-[0.65rem] uppercase tracking-wider mb-1.5 font-bold shadow-sm">{isLinear ? "Parcela Linear (Integral)" : "Parcela Reduzida (50%)"}</span>
+                    <p className="text-3xl font-black text-[#0055B8]" style={{ fontFamily: "monospace" }}>{fmtFull(isLinear ? (resultado.r100 ?? resultado.r50) : resultado.r50)}</p>
+                    <p className="text-[0.6rem] text-[#0066CC] mt-1 uppercase font-medium">{isLinear ? "Investimento planejado" : "Investimento inteligente até a contemplação"}</p>
                   </div>
 
                   <div className={`grid gap-3 ${isInternal && (resultado.tx !== undefined || resultado.fr !== undefined) ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2'}`}>
